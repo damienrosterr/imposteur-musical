@@ -130,12 +130,15 @@ export async function reprendrePlace(code, { id, pseudo }) {
 
 // ---------- Sortir ----------
 
+// Ce qu'on efface quand un joueur s'en va. Sa chanson aussi : un autre peut alors la prendre.
+const traces = (id) => ({ [`joueurs/${id}`]: null, [`presence/${id}`]: null, [`manche/chansons/${id}`]: null });
+
 // Quitte la salle pour de bon. Si l'hôte part, le rôle passe au plus ancien joueur connecté.
 export function quitterSalle(code, salle) {
   const restants = listeJoueurs(salle).filter((joueur) => !joueur.estMoi);
   if (restants.length === 0) return ecrire(`salles/${code}`, null);
 
-  const changements = { [`joueurs/${moi.id}`]: null, [`presence/${moi.id}`]: null };
+  const changements = traces(moi.id);
   if (salle.hote === moi.id) {
     changements.hote = (restants.find((joueur) => joueur.present) ?? restants[0]).id;
   }
@@ -144,7 +147,7 @@ export function quitterSalle(code, salle) {
 
 // L'hôte retire un joueur.
 export function retirerJoueur(code, id) {
-  return modifier(`salles/${code}`, { [`joueurs/${id}`]: null, [`presence/${id}`]: null });
+  return modifier(`salles/${code}`, traces(id));
 }
 
 // ---------- L'hôte ----------

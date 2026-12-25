@@ -1,14 +1,12 @@
 // Le salon : le rideau s'ouvre sur la scène. Le code de la salle, les joueurs en direct, les réglages, le départ.
 
-import {
-  listeJoueurs, retirerJoueur, changerReglage, MINIMUM, MAXIMUM, MANCHES_MAXIMUM,
-} from "./salle.js";
+import { listeJoueurs, changerReglage, MINIMUM, MAXIMUM, MANCHES_MAXIMUM } from "./salle.js";
 import { chargerThemes, nouvelleManche } from "./manche.js";
 import { absentDepuis } from "./presence.js";
 import { moi } from "./joueur.js";
 import { typo, creer, confirmer } from "./affichage.js";
 import { ouvrirScene } from "./scene.js";
-import { portrait, peindrePortrait } from "./pixels.js";
+import { nouvelleEquipe } from "./equipe.js";
 
 // Les réglages à deux positions : [ce qui est écrit sur la touche, l'explication].
 const REGLAGES = {
@@ -79,11 +77,11 @@ let page;
 let salle;
 let changerScene; // donne à la scène la nouvelle liste de musiciens
 let manches; // nombre de manches affiché, pour les boutons − et +
-let lignes; // numéro du joueur → sa ligne dans la liste
+let changerEquipe; // met à jour la liste des joueurs
 
 function installer(racine, actions) {
   page = Object.fromEntries([...racine.querySelectorAll("[id]")].map((element) => [element.id, element]));
-  lignes = new Map();
+  changerEquipe = nouvelleEquipe(page.joueurs);
 
   page["code-salle"].setAttribute("aria-label", `Code de la salle : ${[...moi.salle].join(" ")}`);
   changerScene = ouvrirScene(page["code-salle"], moi.salle);
@@ -146,29 +144,10 @@ function afficher(nouvelle) {
 // ---------- La liste des joueurs ----------
 
 function afficherJoueurs(joueurs, jeCommande) {
-  const dejaLa = lignes.size > 0;
-  page.joueurs.classList.toggle("nombreuse", joueurs.length > 4); // au-delà de 4, on passe sur deux colonnes
-  for (const [id, ligne] of lignes) {
-    if (joueurs.some((joueur) => joueur.id === id)) continue;
-    ligne.remove();
-    lignes.delete(id);
-  }
-
-  joueurs.forEach((joueur, rang) => {
-    let ligne = lignes.get(joueur.id);
-    if (!ligne) {
-      ligne = nouvelleLigne(joueur);
-      ligne.classList.toggle("arrive", dejaLa);
-      lignes.set(joueur.id, ligne);
-    }
-    if (page.joueurs.children[rang] !== ligne) page.joueurs.insertBefore(ligne, page.joueurs.children[rang] ?? null);
-
+  changerEquipe(joueurs, jeCommande, (joueur) => {
     const absent = !joueur.estMoi && absentDepuis(joueur.id, 3);
     const notes = [joueur.estMoi && "toi", joueur.estHote && "hôte", absent && "absent"];
-    ligne.dataset.etat = joueur.present ? "ok" : "attente";
-    peindrePortrait(ligne.querySelector(".portrait"), joueur.couleur, !joueur.present);
-    ligne.querySelector(".note").textContent = notes.filter(Boolean).join(", "); // la majuscule est mise par salon.css
-    ligne.querySelector(".retirer").hidden = !jeCommande || joueur.estMoi;
+    return { note: notes.filter(Boolean).join(", "), allume: joueur.present };
   });
 
   // Des places vides, pour montrer combien il manque de joueurs.
@@ -176,13 +155,6 @@ function afficherJoueurs(joueurs, jeCommande) {
   for (let i = joueurs.length; i < MINIMUM; i++) {
     page.joueurs.append(creer("li", { class: "place libre" }, "Place libre"));
   }
-}
-
-function nouvelleLigne(joueur) {
-  const retirer = creer("button", { class: "retirer", type: "button", "aria-label": `Retirer ${joueur.pseudo}` }, "×");
-  confirmer(retirer, "Retirer ?", () => retirerJoueur(moi.salle, joueur.id));
-  return creer("li", { class: joueur.pseudo.length > 10 ? "place long" : "place" }, portrait(),
-    creer("span", { class: "pseudo" }, joueur.pseudo), creer("span", { class: "note" }), retirer);
 }
 
 // ---------- Les réglages ----------

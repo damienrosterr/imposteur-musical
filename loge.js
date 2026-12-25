@@ -1,13 +1,19 @@
 // La loge : chacun est seul devant son miroir embué, et le frotte pour lire son thème secret.
 // La buée revient toute seule, pour que les voisins n'aient pas le temps de lire.
+// En dessous, on choisit sa chanson (recherche.js) et on voit qui est prêt.
 
 import {
   HAUTEUR, NUIT, OR, BOIS, ENCRE, rect, tramer, grain, musicien, cadreAmpoules, nouvelleToile, animer,
 } from "./pixels.js";
-import { listeJoueurs } from "./salle.js";
+import { listeJoueurs, MINIMUM } from "./salle.js";
 import { monTheme, noterTheme, imposteurParti, nouvelleManche, revenirAuSalon } from "./manche.js";
+import { chansonDe } from "./chansons.js";
+import { absentDepuis } from "./presence.js";
 import { moi } from "./joueur.js";
-import { typo, confirmer } from "./affichage.js";
+import { typo, enumerer, confirmer } from "./affichage.js";
+import { nouvelleEquipe } from "./equipe.js";
+import { recherche } from "./recherche.js";
+import { platine } from "./platine.js";
 
 const structure = `
   <header class="entete">
@@ -15,34 +21,43 @@ const structure = `
     <button class="discret" id="quitter" type="button">Quitter</button>
   </header>
 
-  <div class="loge">
-    <canvas id="decor" aria-hidden="true"></canvas>
-    <div class="glace">
-      <div class="ecrit" id="ecrit">
-        <p id="intitule"></p>
-        <p id="theme"></p>
+  <div class="cote-miroir">
+    <div class="loge">
+      <canvas id="decor" aria-hidden="true"></canvas>
+      <div class="glace">
+        <div class="ecrit" id="ecrit">
+          <p id="intitule"></p>
+          <p id="theme"></p>
+        </div>
+        <canvas id="buee" aria-hidden="true"></canvas>
       </div>
-      <canvas id="buee" aria-hidden="true"></canvas>
+    </div>
+    <button class="touche" id="essuyer" type="button">Tout essuyer d’un coup</button>
+    <div class="dialogue">
+      <p>Frotte la buée avec ton doigt pour lire ton thème secret, puis choisis une chanson qui lui va.</p>
+      <p id="soupcon"></p>
     </div>
   </div>
 
-  <button class="touche" id="essuyer" type="button">Tout essuyer d’un coup</button>
-  <div class="dialogue">
-    <p>Ton thème secret est écrit sur le miroir. Frotte la buée avec ton doigt pour le lire&nbsp;: elle revient toute seule.</p>
-    <p id="soupcon"></p>
+  <div class="cote-chanson">
+    ${recherche.structure}
+    <section class="prets">
+      <h2 id="compte"></h2>
+      <ul class="equipe" id="joueurs"></ul>
+    </section>
+    <footer class="lancement" id="pied">
+      <p id="consigne" aria-live="polite"></p>
+      <button class="touche principale" id="suivante" type="button">Manche suivante</button>
+      <button class="touche" id="retour" type="button">Revenir au salon</button>
+    </footer>
   </div>
-  <p class="aide provisoire">La recherche de chansons arrive à l’étape 4.</p>
-
-  <footer class="lancement">
-    <p id="consigne" aria-live="polite"></p>
-    <button class="touche principale" id="suivante" type="button">Manche suivante</button>
-    <button class="touche" id="retour" type="button">Revenir au salon</button>
-  </footer>`;
+  ${platine.structure}`;
 
 let page;
 let salle;
 let essuyer; // essuie tout le miroir d'un coup
 let embuer; // remet toute la buée
+let changerEquipe; // met à jour la liste de ceux qui sont prêts
 let derniereManche = 0; // heure à laquelle la manche affichée est arrivée
 
 function installer(racine, actions) {
@@ -50,13 +65,15 @@ function installer(racine, actions) {
   page.theme.dataset.manche = "";
   poserDecor(page.decor);
   ({ essuyer, embuer } = poserBuee(page.buee));
+  changerEquipe = nouvelleEquipe(page.joueurs);
+  recherche.installer(racine);
 
   confirmer(page.quitter, "Quitter la salle ?", actions.quitter);
   page.essuyer.addEventListener("click", () => essuyer());
   page.suivante.addEventListener("click", () => {
     if (Date.now() - derniereManche > 800) nouvelleManche(moi.salle, salle); // un double appui ne saute pas une manche
   });
-  page.retour.addEventListener("click", () => revenirAuSalon(moi.salle));
+  confirmer(page.retour, "Arrêter la manche ?", () => revenirAuSalon(moi.salle));
 }
 
 function afficher(nouvelle) {
@@ -78,14 +95,50 @@ function afficher(nouvelle) {
     ? "L’un de vous est l’imposteur, et il le sait."
     : "L’un de vous a reçu un autre thème sans le savoir. C’est peut-être toi…");
 
-  const hote = listeJoueurs(salle).find((joueur) => joueur.estHote)?.pseudo ?? "L’hôte";
-  const perdue = imposteurParti(salle);
-  page.consigne.textContent = typo(
-    perdue ? (jeCommande ? "L’imposteur a quitté la salle : relance une manche." : `L’imposteur a quitté la salle : ${hote} va relancer une manche.`)
-      : jeCommande ? "" : `${hote} mène la partie.`);
+  recherche.afficher(salle);
+  afficherPrets(jeCommande);
+}
+
+// ---------- Qui est prêt, et la suite ----------
+
+// Les autres voient seulement « Prêt », jamais la chanson.
+function afficherPrets(jeCommande) {
+  const joueurs = listeJoueurs(salle);
+  const attendus = joueurs.filter((joueur) => !chansonDe(salle, joueur.id));
+  page.compte.textContent = typo(`Prêts : ${joueurs.length - attendus.length} sur ${joueurs.length}`);
+  changerEquipe(joueurs, jeCommande, (joueur) => {
+    const pret = Boolean(chansonDe(salle, joueur.id));
+    const absent = !joueur.estMoi && absentDepuis(joueur.id, 3);
+    const attente = joueurs.length > 4 ? "…" : "Cherche…"; // sur deux colonnes, la place manque
+    return { note: pret ? "Prêt" : absent ? "Absent" : attente, allume: pret };
+  });
+
+  const finie = attendus.length === 0 || imposteurParti(salle) || joueurs.length < MINIMUM;
+  const relancer = joueurs.length >= MINIMUM && (imposteurParti(salle) || salle.manche.numero < salle.reglages.manches);
+  page.consigne.textContent = typo(consigne(joueurs, attendus, jeCommande));
   page.consigne.hidden = page.consigne.textContent === "";
-  page.suivante.hidden = !jeCommande || (manche.numero >= reglages.manches && !perdue);
+  page.suivante.hidden = !jeCommande || !finie || !relancer;
   page.retour.hidden = !jeCommande;
+  page.retour.classList.toggle("principale", finie && !relancer); // la seule chose qui reste à faire
+  page.pied.hidden = !jeCommande && page.consigne.hidden;
+}
+
+function consigne(joueurs, attendus, jeCommande) {
+  const hote = joueurs.find((joueur) => joueur.estHote)?.pseudo ?? "L’hôte";
+  if (joueurs.length < MINIMUM) {
+    return `Il faut au moins ${MINIMUM} joueurs. ${jeCommande ? "Reviens au salon pour attendre du monde." : `${hote} va revenir au salon.`}`;
+  }
+  if (imposteurParti(salle)) {
+    return jeCommande ? "L’imposteur a quitté la salle : relance une manche." : `L’imposteur a quitté la salle : ${hote} va relancer une manche.`;
+  }
+  if (attendus.length === 0) return "Tout le monde est prêt ! L’écoute arrive à l’étape 5.";
+
+  const coupes = attendus.filter((joueur) => !joueur.estMoi && absentDepuis(joueur.id, 3));
+  if (jeCommande && coupes.length > 0) {
+    return `Téléphone coupé : ${enumerer(coupes)}. Attends un peu, ou touche la croix pour continuer sans.`;
+  }
+  if (attendus.every((joueur) => joueur.estMoi)) return "On n’attend plus que toi.";
+  return attendus.some((joueur) => joueur.estMoi) ? "" : `On attend ${enumerer(attendus)}.`;
 }
 
 // ---------- Le décor : papier peint, miroir à ampoules, table de maquillage ----------

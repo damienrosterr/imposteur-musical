@@ -7,6 +7,7 @@
 //   faux        le thème de l'imposteur, en mode « faux-theme »
 //   indice      ce qu'il reçoit à la place, en mode « annonce »
 //   imposteur   son numéro de joueur
+//   chansons    les chansons validées, une par joueur (voir chansons.js)
 //
 // Et salles/CODE/themesJoues garde les thèmes déjà sortis dans cette salle.
 

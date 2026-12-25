@@ -7,7 +7,7 @@ form { display: grid; }
 fieldset.nu { display: grid; gap: 14px; min-width: 0; padding: 0; border: 0; }
 .champ { display: grid; gap: 6px; }
 
-#pseudo {
+#pseudo, .saisie {
   width: 100%;
   height: 54px;
   padding: 0 14px;
@@ -19,7 +19,7 @@ fieldset.nu { display: grid; gap: 14px; min-width: 0; padding: 0; border: 0; }
   color: var(--creme);
   font: 400 34px/1 var(--titres);
 }
-#pseudo:focus { border-color: var(--or); }
+#pseudo:focus, .saisie:focus { border-color: var(--or); }
 
 /* Le vrai champ du code est transparent, posé sur les ampoules */
 .panneau-code { position: relative; }

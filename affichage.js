@@ -5,6 +5,13 @@ export function typo(texte) {
   return texte.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 }
 
+// « Max », « Max et Zoé », « Max, Zoé et Léa ».
+export function enumerer(joueurs) {
+  const noms = joueurs.map((joueur) => joueur.pseudo);
+  const dernier = noms.pop();
+  return noms.length > 0 ? `${noms.join(", ")} et ${dernier}` : dernier;
+}
+
 // Fabrique un élément de page. Exemple : creer("p", { class: "aide" }, "Bonjour")
 // Le contenu est toujours du texte simple : un pseudo bizarre ne peut pas casser la page.
 export function creer(balise, attributs = {}, ...contenu) {
@@ -12,6 +19,11 @@ export function creer(balise, attributs = {}, ...contenu) {
   for (const [nom, valeur] of Object.entries(attributs)) element.setAttribute(nom, valeur);
   element.append(...contenu);
   return element;
+}
+
+// Une adresse venue d'ailleurs (iTunes, un autre joueur) ne passe que si c'est une vraie adresse de page ou d'image.
+export function adresseSure(adresse) {
+  return /^https:\/\//.test(adresse) ? adresse : "";
 }
 
 // Pour les gestes qu'on pourrait regretter : le premier appui pose la question, le deuxième agit.

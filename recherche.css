@@ -1,0 +1,127 @@
+/* Le choix de la chanson, dans la loge : la recherche, le bac à disques, la platine en bas de l'écran. */
+
+.choix-chanson, .fouille, .chez, #demande { display: grid; gap: 12px; min-width: 0; }
+#demande, .chez { scroll-margin-top: 10px; } /* là où l'écran remonte quand une liste arrive */
+
+/* ---------- La recherche ---------- */
+
+.ligne-saisie { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
+.saisie { height: 58px; font-size: 28px; }
+.saisie::placeholder { color: var(--ecume); opacity: 1; }
+#chercher { display: grid; place-items: center; padding: 4px 0 8px; }
+#chercher:active { padding: 8px 0 4px; }
+#chez-qui { overflow: hidden; font: 400 32px/1 var(--titres); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Les petits dessins : une forme en gros points, remplie avec la couleur du texte */
+.icone { display: block; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--dessin) center / contain no-repeat; mask: var(--dessin) center / contain no-repeat; }
+.icone {
+  --lire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h2v1h2v1h2v1h2v1h1v2h-1v1H9v1H7v1H5v1H3v1H1z'/%3E%3C/svg%3E");
+  --pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h3v10H2zM7 1h3v10H7z'/%3E%3C/svg%3E");
+  --points: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M1 5h2v2H1zM5 5h2v2H5zM9 5h2v2H9z'/%3E%3C/svg%3E");
+  --loupe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h4v1h1v1h1v4H7v1h2v1h1v1h1v1h1v2h-2v-1H9v-1H8V9H7V8H2V7H1V6H0V2h1V1h1zM2 2v4h4V2z'/%3E%3C/svg%3E");
+  --dessin: var(--lire);
+}
+.loupe { --dessin: var(--loupe); width: 32px; height: 32px; }
+
+/* ---------- Le bac à disques ---------- */
+
+.bac { display: grid; gap: 6px; padding: 0; list-style: none; }
+.bac:empty { display: none; }
+
+.disque {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 24px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 72px;
+  padding: 4px 14px 4px 4px;
+  border: 0;
+  background: var(--petrole);
+  clip-path: var(--coins);
+  color: var(--creme);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.disque img { width: 64px; height: 64px; background: var(--encre); object-fit: cover; }
+.disque .icone { color: var(--ecume); }
+.textes { display: grid; gap: 2px; min-width: 0; }
+
+.titre { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 400 27px/0.9 var(--titres); overflow-wrap: anywhere; }
+.artiste { overflow: hidden; color: var(--brume); font-size: 20px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+
+/* La chanson posée sur la platine */
+.disque.dessus { background: var(--canard); }
+.disque.dessus .icone { color: var(--or); }
+[data-lecture="charge"] .icone { --dessin: var(--points); }
+#lire[data-lecture="joue"] .icone { --dessin: var(--pause); }
+
+/* Pendant qu'elle joue : trois barres qui sautent */
+.disque[data-lecture="joue"] .icone {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 6px 30% no-repeat, linear-gradient(currentColor, currentColor) 9px 100% / 6px 80% no-repeat, linear-gradient(currentColor, currentColor) 18px 100% / 6px 50% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  animation: sauter 0.8s steps(1) infinite;
+}
+@keyframes sauter {
+  25% { background-size: 6px 75%, 6px 40%, 6px 90%; }
+  50% { background-size: 6px 50%, 6px 95%, 6px 30%; }
+  75% { background-size: 6px 90%, 6px 60%, 6px 70%; }
+}
+
+.artiste-seul { grid-template-columns: minmax(0, 1fr) auto; min-height: 58px; padding: 8px 14px; }
+
+/* ---------- La platine ---------- */
+
+.platine {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  margin: 0 calc(-1 * var(--marge)) calc(-1 * max(16px, env(safe-area-inset-bottom)));
+  padding: 10px var(--marge) max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(#d18e5c 0 2px, #2f1b2b 2px 4px, #4c2a34 4px);
+}
+.posee { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; }
+.pochette { position: relative; display: grid; place-items: center; width: 84px; height: 84px; padding: 0; border: 0; background: var(--encre); clip-path: var(--coins); color: var(--creme); cursor: pointer; touch-action: manipulation; }
+.pochette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pochette .icone { position: relative; box-sizing: content-box; }
+.pochette::before { content: ""; position: absolute; z-index: 1; width: 44px; height: 44px; background: var(--encre); clip-path: var(--coins); }
+.pochette .icone { z-index: 2; }
+
+.fiche { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.fiche .artiste { max-width: 100%; }
+.apple { padding: 6px 0; color: var(--brume); font-size: 20px; line-height: 1; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ---------- La chanson validée ---------- */
+
+.choisie { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 16px; align-items: center; }
+.cadre { position: relative; }
+.cadre img { position: absolute; inset: 14px; width: 124px; height: 124px; background: var(--encre); object-fit: cover; }
+.choisie .titre { font-size: 32px; -webkit-line-clamp: 3; }
+.choisie .artiste { font-size: 23px; white-space: normal; }
+.choisie .discret { margin-left: -10px; }
+
+/* Téléphone couché et Chromebook : la platine tient sur une ligne */
+@media (min-width: 700px) {
+  .platine { grid-template: "rampe rampe" auto "posee valider" auto "refus refus" auto / minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; }
+  #rampe { grid-area: rampe; }
+  .posee { grid-area: posee; }
+  #refus { grid-area: refus; }
+  #valider { grid-area: valider; }
+}
+@media (min-width: 820px) {
+  .platine { grid-column: 1 / -1; }
+}
+
+/* Écran peu haut : la platine se fait petite, pour laisser voir la liste */
+@media (max-height: 620px) {
+  .posee { grid-template-columns: 68px minmax(0, 1fr); }
+  .pochette { width: 68px; height: 68px; }
+  .posee .titre { -webkit-line-clamp: 1; }
+  .posee .fiche { gap: 0; }
+  .platine .principale { min-height: 58px; font-size: 30px; }
+}

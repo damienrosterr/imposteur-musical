@@ -1,7 +1,7 @@
 /* La loge : le miroir embué qui cache le thème secret. Le décor et la buée sont dessinés par loge.js. */
 
-.loge { position: relative; }
-main.loge > .loge { margin: 0 calc(-1 * var(--marge)); }
+.cote-miroir, .cote-chanson { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.cote-miroir .loge { position: relative; margin: 0 calc(-1 * var(--marge)); }
 
 /* La glace, à l'intérieur du cadre à ampoules : 14 et 10 pixels du jeu, soit 28 et 20 points d'écran */
 .glace { position: absolute; top: 20px; right: 28px; left: 28px; height: 232px; overflow: hidden; background: #123641; }
@@ -10,12 +10,26 @@ main.loge > .loge { margin: 0 calc(-1 * var(--marge)); }
 #theme { color: var(--corail); font: 400 clamp(32px, 10.4vw, 42px)/0.92 var(--titres); overflow-wrap: anywhere; text-wrap: balance; }
 #buee { position: absolute; inset: 0; height: 100%; cursor: grab; touch-action: none; }
 
-.provisoire { text-align: center; }
+/* Qui est prêt : une ampoule s'allume devant ceux qui ont validé leur chanson */
+.prets { display: grid; gap: 8px; }
+.prets .note { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: 8px; }
+.prets .note::before { content: ""; width: 12px; height: 12px; background: linear-gradient(#6a4d58, #6a4d58) 2px 2px / 6px 6px no-repeat #4c3344; clip-path: polygon(0 2px, 2px 2px, 2px 0, 10px 0, 10px 2px, 12px 2px, 12px 10px, 10px 10px, 10px 12px, 2px 12px, 2px 10px, 0 10px); }
+.prets [data-etat="ok"] .note { color: var(--creme); }
+.prets [data-etat="ok"] .note::before { background: linear-gradient(#fffbe6, #fffbe6) 2px 2px / 6px 6px no-repeat #ffd05c; }
+/* Au-delà de 4 joueurs, sur deux colonnes : les noms et la croix se serrent */
+.prets .nombreuse .place { column-gap: 6px; }
+.prets .nombreuse .pseudo { font-size: 23px; }
+.prets .nombreuse .long .pseudo { font-size: 20px; }
+.prets .nombreuse .retirer:not(.a-confirmer) { min-width: 30px; padding: 0 4px; }
 
-/* Ici, c'est le miroir qui compte : les boutons de l'hôte restent en bas de la page, sans la recouvrir */
+/* Ici, c'est le miroir et la chanson qui comptent : les boutons de l'hôte restent en bas de la page, sans la recouvrir */
 .loge .lancement { position: static; }
 
 @media (min-width: 820px) {
-  main.loge { max-width: 560px; padding-top: 12px; }
-  main.loge > .loge { margin: 0; }
+  main.loge { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 48px; padding-top: 12px; }
+  .loge > .entete { grid-column: 1 / -1; }
+  .cote-miroir .loge { margin: 0; }
+}
+@media (min-width: 820px) and (min-height: 600px) {
+  .cote-miroir { position: sticky; top: 12px; } /* le thème reste en vue pendant qu'on fouille */
 }
