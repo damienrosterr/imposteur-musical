@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b2a30">
+  <meta name="robots" content="noindex">
+  <title>Imposteur musical</title>
+
+  <!-- Polices : un feutre pour les rubans collés sur la console, Barlow pour tout le reste -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Permanent+Marker&display=swap">
+
+  <!-- Fond sombre tout de suite, en attendant que style.css arrive -->
+  <style>
+    html { background: #2b2a30; color: #f6f2ea; }
+    #ecran { visibility: hidden; }
+  </style>
+</head>
+<body>
+
+  <!-- Message affiché seulement si quelque chose casse -->
+  <p id="souci" role="alert" hidden style="margin:16px;padding:16px;background:#fff;color:#1a191d;font:18px/1.4 sans-serif"></p>
+
+  <main id="ecran">
+    <h1 class="ruban">Imposteur musical</h1>
+    <p class="intro">Avant la soirée, on fait la balance&nbsp;: trois voyants verts et la technique est prête.</p>
+
+    <!-- La console : une tranche par chose à vérifier -->
+    <section class="console" aria-label="État de la technique">
+      <div class="tranche" id="page" data-etat="eteint">
+        <span class="voyant"></span>
+        <p class="etat">Éteinte</p>
+        <div class="niveau"></div>
+        <h2 class="etiquette">Page</h2>
+      </div>
+      <div class="tranche" id="base" data-etat="eteint">
+        <span class="voyant"></span>
+        <p class="etat">Éteinte</p>
+        <div class="niveau"></div>
+        <h2 class="etiquette">Base</h2>
+      </div>
+      <div class="tranche" id="direct" data-etat="eteint">
+        <span class="voyant"></span>
+        <p class="etat">Éteint</p>
+        <div class="niveau"></div>
+        <h2 class="etiquette">Direct</h2>
+      </div>
+    </section>
+
+    <section class="commandes">
+      <p id="afficheur" aria-live="polite">Démarrage…</p>
+      <button id="signal" type="button" disabled>Envoyer un signal</button>
+      <p id="version"></p>
+    </section>
+  </main>
+
+  <!-- Démarrage du jeu -->
+  <script>
+    // Tous les fichiers du jeu. À compléter quand on en ajoute un.
+    const FICHIERS = ["style.css", "config-firebase.js", "base.js", "app.js"];
+
+    // Affiche un message lisible à l'écran : sur un téléphone, on ne voit pas les erreurs techniques.
+    function signaler(message) {
+      const zone = document.getElementById("souci");
+      zone.textContent = message;
+      zone.hidden = false;
+    }
+    addEventListener("error", (e) => signaler("Erreur technique, à montrer à Claude\u00a0: " + e.message));
+    addEventListener("unhandledrejection", (e) => signaler("Erreur technique, à montrer à Claude\u00a0: " + (e.reason?.message || e.reason)));
+
+    async function demarrer() {
+      // Un téléphone peut garder d'anciens fichiers en mémoire pendant 10 minutes.
+      // On lui demande donc de vérifier s'il existe une version plus récente.
+      const manquants = [];
+      try {
+        await Promise.all(FICHIERS.map(async (nom) => {
+          const reponse = await fetch(nom, { cache: "no-cache" });
+          if (!reponse.ok) manquants.push(nom);
+        }));
+      } catch {
+        signaler("Pas de connexion Internet. Vérifie le réseau, puis recharge la page.");
+        return;
+      }
+      if (manquants.length > 0) {
+        signaler("Il manque un fichier sur GitHub\u00a0: " + manquants.sort().join(", ") + ". Envoie-le, attends une minute, puis recharge la page.");
+        return;
+      }
+
+      // L'apparence d'abord, le jeu ensuite.
+      await new Promise((suite) => {
+        const style = document.createElement("link");
+        style.rel = "stylesheet";
+        style.href = "style.css";
+        style.onload = style.onerror = suite;
+        document.head.append(style);
+      });
+      await import("./app.js");
+    }
+
+    demarrer().catch((erreur) => signaler("Le jeu n’a pas démarré. À montrer à Claude\u00a0: " + erreur.message));
+  </script>
+</body>
+</html>
