@@ -1,11 +1,14 @@
-// Le salon : le code de la salle, les joueurs en direct, les réglages de l'hôte et le départ.
+// Le salon : le rideau s'ouvre sur la scène. Le code de la salle, les joueurs en direct, les réglages, le départ.
 
 import {
-  listeJoueurs, retirerJoueur, changerReglage, lancerPartie, MINIMUM, MAXIMUM, MANCHES_MAXIMUM,
+  listeJoueurs, retirerJoueur, changerReglage, MINIMUM, MAXIMUM, MANCHES_MAXIMUM,
 } from "./salle.js";
+import { chargerThemes, nouvelleManche } from "./manche.js";
 import { absentDepuis } from "./presence.js";
 import { moi } from "./joueur.js";
-import { typo, creer, ruban, vitrines, confirmer } from "./affichage.js";
+import { typo, creer, confirmer } from "./affichage.js";
+import { ouvrirScene } from "./scene.js";
+import { portrait, peindrePortrait } from "./pixels.js";
 
 // Les réglages à deux positions : [ce qui est écrit sur la touche, l'explication].
 const REGLAGES = {
@@ -37,17 +40,17 @@ const touches = Object.entries(REGLAGES).map(([nom, { titre, choix }]) => `
 
 const structure = `
   <section class="cote-salle">
-    <header class="entete">
-      <h1>Code de la salle</h1>
-      <button class="discret" id="quitter" type="button">Quitter</button>
-    </header>
-    <div class="vitrines" id="code-salle" role="img"></div>
+    <h1 class="cache">Salon</h1>
+    <canvas class="scene" id="code-salle" role="img"></canvas>
     <div class="invitation">
       <p class="aide">Tes amis ouvrent<br><strong id="adresse"></strong></p>
-      <button class="touche" id="inviter" type="button">Envoyer le lien</button>
+      <button class="touche" id="inviter" type="button">Inviter</button>
     </div>
-    <h2 id="compte"></h2>
-    <ul class="pistes" id="joueurs"></ul>
+    <header class="entete">
+      <h2 id="compte"></h2>
+      <button class="discret" id="quitter" type="button">Quitter</button>
+    </header>
+    <ul class="equipe" id="joueurs"></ul>
   </section>
 
   <section class="cote-reglages">
@@ -62,6 +65,7 @@ const structure = `
           <button id="plus" type="button" aria-label="Une manche de plus">+</button>
         </div>
       </fieldset>
+      <p class="aide" id="themes"></p>
     </div>
     <dl id="a-lire"></dl>
   </section>
@@ -72,6 +76,8 @@ const structure = `
   </footer>`;
 
 let page;
+let salle;
+let changerScene; // donne à la scène la nouvelle liste de musiciens
 let manches; // nombre de manches affiché, pour les boutons − et +
 let lignes; // numéro du joueur → sa ligne dans la liste
 
@@ -79,14 +85,19 @@ function installer(racine, actions) {
   page = Object.fromEntries([...racine.querySelectorAll("[id]")].map((element) => [element.id, element]));
   lignes = new Map();
 
-  page["code-salle"].setAttribute("aria-label", [...moi.salle].join(" "));
-  page["code-salle"].append(...vitrines(moi.salle));
+  page["code-salle"].setAttribute("aria-label", `Code de la salle : ${[...moi.salle].join(" ")}`);
+  changerScene = ouvrirScene(page["code-salle"], moi.salle);
   const [site, ...suite] = adresseCourte().split("/");
   page.adresse.append(`${site}/`, creer("wbr"), suite.join("/")); // peut passer à la ligne après la barre
 
   confirmer(page.quitter, "Quitter la salle ?", actions.quitter);
   page.inviter.addEventListener("click", inviter);
-  page.lancer.addEventListener("click", () => lancerPartie(moi.salle));
+  page.lancer.addEventListener("click", () => nouvelleManche(moi.salle, salle));
+  chargerThemes().then(({ paires, erreurs }) => {
+    page.themes.textContent = typo(erreurs.length === 0
+      ? `${paires.length} paires de thèmes dans themes.txt.`
+      : `${paires.length} paires de thèmes. Lignes mal écrites dans themes.txt, ignorées : ${erreurs.join(", ")}.`);
+  });
 
   for (const touche of racine.querySelectorAll("input[type=radio]")) {
     touche.addEventListener("change", () => changerReglage(moi.salle, touche.name, touche.value));
@@ -112,19 +123,21 @@ async function inviter() {
   }
   try {
     await navigator.clipboard.writeText(lien());
-    page.inviter.textContent = "Lien copié";
-    setTimeout(() => { page.inviter.textContent = "Envoyer le lien"; }, 3000);
+    page.inviter.textContent = typo("Lien copié !");
+    setTimeout(() => { page.inviter.textContent = "Inviter"; }, 3000);
   } catch {
     prompt("Copie ce lien et envoie-le :", lien());
   }
 }
 
-function afficher(salle) {
+function afficher(nouvelle) {
+  salle = nouvelle;
   const joueurs = listeJoueurs(salle);
   const jeCommande = salle.hote === moi.id;
+  changerScene(joueurs);
 
   page.compte.textContent = joueurs.length === 1 ? "1 joueur" : `${joueurs.length} joueurs`;
-  if (joueurs.length >= MAXIMUM) page.compte.textContent += ", la salle est pleine";
+  if (joueurs.length >= MAXIMUM) page.compte.textContent += ", complet";
   afficherJoueurs(joueurs, jeCommande);
   afficherReglages(salle.reglages, jeCommande);
   afficherDepart(joueurs, jeCommande);
@@ -134,6 +147,7 @@ function afficher(salle) {
 
 function afficherJoueurs(joueurs, jeCommande) {
   const dejaLa = lignes.size > 0;
+  page.joueurs.classList.toggle("nombreuse", joueurs.length > 4); // au-delà de 4, on passe sur deux colonnes
   for (const [id, ligne] of lignes) {
     if (joueurs.some((joueur) => joueur.id === id)) continue;
     ligne.remove();
@@ -152,6 +166,7 @@ function afficherJoueurs(joueurs, jeCommande) {
     const absent = !joueur.estMoi && absentDepuis(joueur.id, 3);
     const notes = [joueur.estMoi && "toi", joueur.estHote && "hôte", absent && "absent"];
     ligne.dataset.etat = joueur.present ? "ok" : "attente";
+    peindrePortrait(ligne.querySelector(".portrait"), joueur.couleur, !joueur.present);
     ligne.querySelector(".note").textContent = notes.filter(Boolean).join(", "); // la majuscule est mise par salon.css
     ligne.querySelector(".retirer").hidden = !jeCommande || joueur.estMoi;
   });
@@ -159,14 +174,15 @@ function afficherJoueurs(joueurs, jeCommande) {
   // Des places vides, pour montrer combien il manque de joueurs.
   page.joueurs.querySelectorAll(".libre").forEach((place) => place.remove());
   for (let i = joueurs.length; i < MINIMUM; i++) {
-    page.joueurs.append(creer("li", { class: "piste libre", "data-etat": "eteint" }, creer("span", { class: "voyant" }), "Place libre"));
+    page.joueurs.append(creer("li", { class: "place libre" }, "Place libre"));
   }
 }
 
 function nouvelleLigne(joueur) {
   const retirer = creer("button", { class: "retirer", type: "button", "aria-label": `Retirer ${joueur.pseudo}` }, "×");
   confirmer(retirer, "Retirer ?", () => retirerJoueur(moi.salle, joueur.id));
-  return creer("li", { class: "piste" }, creer("span", { class: "voyant" }), ruban(joueur), creer("span", { class: "note" }), retirer);
+  return creer("li", { class: joueur.pseudo.length > 10 ? "place long" : "place" }, portrait(),
+    creer("span", { class: "pseudo" }, joueur.pseudo), creer("span", { class: "note" }), retirer);
 }
 
 // ---------- Les réglages ----------

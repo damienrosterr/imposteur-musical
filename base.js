@@ -11,7 +11,6 @@ import { ADRESSE_BASE } from "./config-firebase.js";
 const adresse = ADRESSE_BASE.trim().replace(/\/+$/, "");
 const FORME_ATTENDUE = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)$/;
 
-export const adresseRemplie = adresse !== "";
 export const adresseValide = FORME_ATTENDUE.test(adresse);
 
 const base = adresseValide ? getDatabase(initializeApp({ databaseURL: adresse })) : null;

@@ -7,9 +7,9 @@ import { listeJoueurs, nettoyerCode, quitterSalle, devenirHote } from "./salle.j
 import { typo, creer } from "./affichage.js";
 import { accueil } from "./accueil.js";
 import { salon } from "./salon.js";
-import { partie } from "./partie.js";
+import { loge } from "./loge.js";
 
-const VERSION = "Étape 2, version 1";
+const VERSION = "Étape 3, version 1";
 
 const racine = document.getElementById("ecran");
 const bandeau = creer("div", { id: "bandeau", role: "status", hidden: "" });
@@ -108,7 +108,7 @@ function rafraichir() {
   if (!salle) return;
   const joueurs = listeJoueurs(salle);
   noterAbsences(joueurs);
-  montrer(salle.etat === "salon" ? salon : partie, salle);
+  montrer(salle.etat === "manche" && salle.manche ? loge : salon, salle);
   montrerBandeau();
 
   // Une absence ne se voit qu'au bout de quelques secondes : on revient donc regarder un peu plus tard.

@@ -1,0 +1,91 @@
+# LES THÈMES DU JEU « IMPOSTEUR MUSICAL »
+#
+# Une ligne = une paire de thèmes, en trois parties séparées par une barre | (Alt Gr + 6) :
+#
+#   le vrai thème  |  le faux thème, assez proche  |  un indice large
+#
+# Le faux thème est pour l'imposteur en mode « Faux thème ».
+# L'indice est pour l'imposteur en mode « Imposteur annoncé ». Il ne doit pas donner le thème.
+#
+# Pour ajouter une paire : copie une ligne, colle-la, change les textes.
+# Les lignes vides et celles qui commencent par # ne comptent pas.
+# Garde des thèmes courts (60 lettres au plus) : ils sont écrits en grand sur un miroir.
+
+
+# --- Action et cinéma ---
+Musique pour fuir la police | Musique pour une course de voitures | une scène d’action
+Musique pour braquer une banque | Musique pour une mission d’espionnage | un plan secret
+Musique d’entrée du grand méchant | Musique d’entrée du super-héros | un personnage de film
+Musique d’un film d’horreur | Musique d’une enquête policière | un film
+Musique pour un duel au sabre | Musique pour affronter un dragon | un combat
+Musique d’un film de pirates | Musique d’un film de vikings | une grande aventure
+Musique pour une invasion de zombies | Musique pour une invasion d’extraterrestres | une catastrophe
+Musique pour un duel de cow-boys | Musique pour traverser le désert | de grands espaces
+Musique pour décoller en fusée | Musique pour sauter en parachute | une montée d’adrénaline
+Le générique de début de ma vie | Le générique de fin de ma vie | un générique
+Musique du dernier boss d’un jeu vidéo | Musique du premier niveau d’un jeu vidéo | un jeu vidéo
+Musique de la fin du monde | Musique de la naissance du monde | quelque chose d’immense
+
+# --- Soirées et fêtes ---
+La première chanson de la soirée | La dernière chanson de la soirée | un moment précis d’une soirée
+Chanson pour ouvrir le bal d’un mariage | Chanson pour un slow au collège | une danse à deux
+Musique pour un anniversaire surprise | Musique pour une pendaison de crémaillère | une fête à la maison
+Chanson à hurler au karaoké | Chanson à hurler en voiture | un moment où l’on chante fort
+Chanson pour une soirée raclette | Chanson pour un barbecue | un repas entre amis
+Chanson pour faire fuir les invités | Chanson pour retenir les invités | des invités
+Chanson pour décorer le sapin | Chanson pour les douze coups de minuit | les fêtes de fin d’année
+Chanson à chanter dans un stade | Chanson à chanter en festival | une foule
+Musique pour enflammer un camping | Musique pour enflammer un bal de village | une piste de danse
+Chanson pour énerver ses voisins | Chanson pour faire danser ses voisins | des voisins
+
+# --- Amour et rupture ---
+Chanson pour un premier baiser | Chanson pour un premier rendez-vous | une histoire d’amour
+Chanson pour pleurer après une rupture | Chanson pour regarder la pluie tomber | un moment de tristesse
+Chanson pour se venger de son ex | Chanson pour récupérer son ex | un ex
+Chanson pour demander pardon | Chanson pour dire je t’aime | quelque chose de difficile à dire
+Musique pour draguer en boîte | Musique pour draguer à la bibliothèque | une tentative de séduction
+Musique pour un dîner aux chandelles | Musique pour un restaurant italien | un repas
+Chanson pour gagner une dispute | Chanson pour se réconcilier | une dispute
+
+# --- La vie de tous les jours ---
+Musique pour se réveiller un lundi | Musique pour se motiver au sport | un coup de fouet
+Musique pour faire le ménage | Musique pour cuisiner en dansant | une activité à la maison
+Musique pour rentrer à 6 h du matin sans bruit | Musique pour piller le frigo la nuit | une nuit discrète
+Chanson à chanter sous la douche | Chanson à siffler dans la rue | un moment tout seul
+Musique pour promener son chien | Musique pour promener un tigre | une balade
+Musique pour conduire un tracteur | Musique pour conduire une décapotable | un véhicule
+Musique pour la sieste | Musique pour un bain chaud | un moment de détente
+Musique pour réviser toute la nuit | Musique pour un entraînement de boxe | des efforts
+Musique pour un entretien d’embauche raté | Musique pour un premier jour de travail | le travail
+Musique d’un ascenseur chic | Musique d’une salle d’attente | un endroit où l’on patiente
+Chanson pour les bouchons du matin | Chanson pour les départs en vacances | la route
+
+# --- Voyages et saisons ---
+Musique pour un road trip au soleil | Musique pour rouler de nuit | un voyage en voiture
+Chanson de feu de camp | Chanson de randonnée | la nature
+Chanson pour regarder le soleil se coucher | Chanson pour regarder le soleil se lever | un moment de la journée
+Chanson pour le premier jour des vacances | Chanson pour le dernier jour des vacances | les vacances
+Chanson à écouter à la plage | Chanson à écouter au bord d’une piscine | l’été
+Chanson à écouter sous l’orage | Chanson à écouter sous la neige | la météo
+Chanson pour traverser Paris à vélo | Chanson pour traverser New York en taxi | une grande ville
+Musique pour explorer une grotte | Musique pour explorer l’espace | une exploration
+
+# --- Souvenirs et famille ---
+Chanson que mes parents adorent | Chanson que mes grands-parents adorent | la famille
+Chanson qui me rappelle le collège | Chanson qui me rappelle l’école primaire | un souvenir
+Chanson qui sent les années 80 | Chanson qui sent les années 2000 | une époque
+Chanson à dédier à son meilleur ami | Chanson à dédier à son frère ou sa sœur | quelqu’un qui compte
+Chanson pour un pot de départ | Chanson pour des retrouvailles | un moment entre amis
+Chanson que j’écoute en cachette | Chanson que je connais par cœur malgré moi | un aveu
+
+# --- Se sentir quelqu’un d’autre ---
+Musique pour marcher comme une star | Musique pour un défilé de mode | une démarche
+Chanson pour se sentir riche | Chanson pour se sentir invincible | la confiance en soi
+Musique d’entrée d’un boxeur sur le ring | Musique d’entrée d’une équipe de foot | le sport
+Musique pour conquérir le monde | Musique pour gagner une bataille | quelque chose d’épique
+Chanson à mettre après avoir gagné au loto | Chanson à mettre après avoir eu son examen | une bonne nouvelle
+Chanson qui donne envie de tout plaquer | Chanson qui donne envie de voyager | une envie d’ailleurs
+Musique d’une pub de parfum | Musique d’une pub de voiture | une publicité
+Musique pour hypnotiser quelqu’un | Musique pour une séance de yoga | un état second
+Musique d’un parc d’attractions | Musique d’un cirque | un lieu où l’on s’amuse
+Musique pour un chat qui fait une bêtise | Musique pour un chien qui s’ennuie | un animal

@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2b2a30">
+  <meta name="theme-color" content="#0d2630">
   <meta name="robots" content="noindex">
   <title>Imposteur musical</title>
 
-  <!-- Polices : un feutre pour les rubans collés sur la console, Barlow pour tout le reste -->
+  <!-- Polices : Jersey 10 pour les titres et les touches, Jersey 15 pour le texte -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Permanent+Marker&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&display=swap">
 
   <!-- Fond sombre tout de suite, en attendant que style.css arrive -->
   <style>
-    html { background: #2b2a30; color: #f6f2ea; }
+    html { background: #0d2630; color: #f6eed6; }
     #ecran { visibility: hidden; }
   </style>
 </head>
@@ -29,9 +29,9 @@
   <script>
     // Tous les fichiers du jeu. À compléter quand on en ajoute un.
     const FICHIERS = [
-      "style.css", "commun.css", "salon.css",
-      "config-firebase.js", "base.js", "joueur.js", "presence.js", "salle.js",
-      "affichage.js", "accueil.js", "salon.js", "partie.js", "app.js",
+      "style.css", "commun.css", "salon.css", "loge.css", "themes.txt",
+      "config-firebase.js", "base.js", "joueur.js", "presence.js", "salle.js", "manche.js",
+      "affichage.js", "sprites.js", "pixels.js", "scene.js", "accueil.js", "salon.js", "loge.js", "app.js",
     ];
 
     // Affiche un message lisible à l'écran : sur un téléphone, on ne voit pas les erreurs techniques.

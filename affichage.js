@@ -14,16 +14,6 @@ export function creer(balise, attributs = {}, ...contenu) {
   return element;
 }
 
-// Le pseudo d'un joueur, écrit au feutre sur un ruban de sa couleur.
-export function ruban(joueur) {
-  return creer("span", { class: "ruban", "data-couleur": joueur.couleur }, joueur.pseudo);
-}
-
-// Un code de salle dans ses quatre vitrines lumineuses.
-export function vitrines(code) {
-  return Array.from({ length: 4 }, (_, i) => creer("span", { class: "vitrine", "aria-hidden": "true" }, code[i] ?? ""));
-}
-
 // Pour les gestes qu'on pourrait regretter : le premier appui pose la question, le deuxième agit.
 export function confirmer(bouton, question, action) {
   const texte = bouton.textContent;

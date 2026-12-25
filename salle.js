@@ -2,7 +2,9 @@
 // Ce fichier ne dessine rien. Il lit et écrit dans la base, à l'adresse salles/CODE :
 //
 //   creation    heure de création
-//   etat        « salon », puis « partie » une fois lancée
+//   etat        « salon », ou « manche » une fois la partie lancée
+//   manche      le thème et les rôles de la manche en cours (voir manche.js)
+//   themesJoues les thèmes déjà sortis dans cette salle
 //   hote        numéro du joueur qui commande
 //   reglages    mode, diffusion, manches
 //   joueurs     numéro → pseudo, couleur, arrivee, score, onglet   (reste quand le téléphone se coupe)
@@ -156,12 +158,4 @@ export function devenirHote(code, ancienHote) {
 
 export function changerReglage(code, nom, valeur) {
   return ecrire(`salles/${code}/reglages/${nom}`, valeur);
-}
-
-export function lancerPartie(code) {
-  return ecrire(`salles/${code}/etat`, "partie");
-}
-
-export function revenirAuSalon(code) {
-  return ecrire(`salles/${code}/etat`, "salon");
 }

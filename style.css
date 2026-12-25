@@ -1,4 +1,5 @@
 /* Le sommaire de l'apparence. Pour ajouter un écran : une ligne ici, et une dans la liste FICHIERS de index.html. */
 
-@import url("commun.css"); /* matières, rubans, voyants, touches : ce que tous les écrans partagent */
+@import url("commun.css"); /* couleurs, touches, boîtes de dialogue : ce que tous les écrans partagent */
 @import url("salon.css");  /* l'accueil et le salon */
+@import url("loge.css");   /* le thème secret, devant le miroir */

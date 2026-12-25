@@ -1,197 +1,121 @@
-/* L'accueil, le salon et l'écran provisoire de la partie lancée. */
+/* L'accueil et le salon. */
 
 /* ---------- L'accueil ---------- */
 
 .presentation { display: grid; gap: 12px; }
-
 form { display: grid; }
-fieldset.nu { display: grid; gap: 16px; min-width: 0; padding: 0; border: 0; }
+fieldset.nu { display: grid; gap: 14px; min-width: 0; padding: 0; border: 0; }
+.champ { display: grid; gap: 6px; }
 
-.champ { display: grid; gap: 8px; }
-.champ label { font-weight: 700; }
-
-.alerte { color: var(--ambre); font-weight: 700; line-height: 1.3; }
-.alerte:empty { display: none; }
-
-/* Le cadre porte le contour de sélection, que le ruban déchiré couperait */
-.cadre { border-radius: 8px; }
-.cadre:focus-within { outline: 3px solid var(--dore); outline-offset: 4px; }
-
-/* Le pseudo s'écrit au feutre, sur un ruban encore vierge */
-.ruban.vierge { --couleur: #f5ecd3; --penche: 0deg; display: block; justify-self: stretch; padding: 0; }
-.ruban.vierge input {
+#pseudo {
   width: 100%;
-  height: 58px;
-  padding: 6px 20px 0;
-  border: 0;
+  height: 54px;
+  padding: 0 14px;
+  border: 4px solid var(--canard);
+  border-radius: 0;
   outline: 0;
-  background: none;
-  color: var(--encre);
-  font: 400 28px/1 var(--feutre);
+  background: var(--encre);
+  clip-path: var(--coins);
+  color: var(--creme);
+  font: 400 34px/1 var(--titres);
 }
+#pseudo:focus { border-color: var(--or); }
 
-/* Le vrai champ du code est transparent, posé sur les quatre vitrines */
-.champ .vitrine { font-size: 44px; }
-#code {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  font-size: 44px;
-  cursor: text;
-}
-.vitrines:focus-within .vitrine.active { box-shadow: inset 0 -4px 0 var(--dore); }
+/* Le vrai champ du code est transparent, posé sur les ampoules */
+.panneau-code { position: relative; }
+#code { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; opacity: 0; font-size: 40px; cursor: text; }
 
-.ou { margin-bottom: -8px; color: var(--texte-doux); text-align: center; }
-.version { color: var(--texte-doux); font-size: 15px; text-align: center; }
+.deux-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.deux-choix .touche { min-height: 70px; padding-right: 8px; padding-left: 8px; }
+.version { color: var(--brume); font-size: 19px; text-align: center; }
 
 /* ---------- Le salon ---------- */
 
 .cote-salle, .cote-reglages, #a-regler { display: grid; gap: 14px; align-content: start; min-width: 0; }
 
-.entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.salon .entete { margin-bottom: -10px; }
-.salon h1 { font: 700 22px/1.2 var(--lisible); }
-
 .invitation { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; }
 
-.pistes {
+.equipe { display: grid; gap: 6px; padding: 0; list-style: none; }
+.equipe.nombreuse { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.place {
   display: grid;
-  gap: 2px;
-  padding: 2px;
-  background: var(--creux);
-  border-radius: 10px;
-  list-style: none;
-  overflow: hidden;
-}
-.piste {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 14px;
-  min-height: 58px;
-  padding: 4px 6px 4px 16px;
-  background: var(--panneau);
-  border-top: 1px solid var(--arete);
+  column-gap: 12px;
+  height: 56px;
+  background: var(--petrole);
+  clip-path: var(--coins);
 }
-.piste:nth-child(2n) { --penche: 0.7deg; }
-.piste:nth-child(3n) { --penche: -0.4deg; }
-.piste.libre { grid-template-columns: auto 1fr; color: var(--texte-doux); }
-.note { padding-right: 8px; color: var(--texte-doux); font-weight: 700; }
+.portrait { align-self: end; width: 56px; height: 100%; object-fit: cover; object-position: top; }
+.pseudo { overflow: hidden; font: 400 30px/1 var(--titres); text-overflow: ellipsis; white-space: nowrap; }
+.note { padding-right: 12px; color: var(--brume); font-size: 21px; }
 .note::first-letter { text-transform: uppercase; }
+.place[data-etat="attente"] .pseudo { color: var(--ecume); }
+.place.libre { display: block; padding: 17px 16px; background: #10303a; color: var(--ecume); }
 
-.retirer {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--texte-doux);
-  font: 700 17px/1 var(--lisible);
-  cursor: pointer;
-}
-.retirer:not(.a-confirmer) { font-size: 34px; }
+.nombreuse .place { grid-template-columns: 48px minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: 8px; }
+.nombreuse .portrait { grid-row: 1 / 3; width: 48px; }
+.nombreuse .pseudo { grid-area: 1 / 2; align-self: end; font-size: 25px; }
+.nombreuse .long .pseudo { font-size: 21px; line-height: 0.85; white-space: normal; overflow-wrap: anywhere; } /* sur deux lignes */
+.nombreuse .note { grid-area: 2 / 2; align-self: start; padding: 0 0 6px; font-size: 19px; line-height: 0.95; }
+.nombreuse .note:empty { display: none; }
+.nombreuse .place:has(.note:empty) .pseudo { grid-row: 1 / 3; align-self: center; }
+.nombreuse .retirer { grid-row: 1 / 3; grid-column: 3; }
 
-/* Un nouveau joueur : on colle son ruban sur la console */
-.arrive .ruban { animation: coller 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
-@keyframes coller { from { opacity: 0; translate: 50px -8px; rotate: 9deg; scale: 1.25; } }
+.retirer { min-width: 44px; height: 56px; padding: 0 10px; border: 0; background: none; color: var(--brume); font: 400 24px/1 var(--texte); cursor: pointer; }
+.retirer:not(.a-confirmer) { font-size: 38px; }
 
-.reglage { display: grid; gap: 8px; min-width: 0; padding: 0; border: 0; }
-.reglage legend { padding: 0 0 8px; font-weight: 700; }
+/* Un nouveau joueur : sa place s'allume un instant */
+.arrive { animation: accueillir 0.6s steps(3); }
+@keyframes accueillir { from { background: var(--or); } }
 
-.choix, .compteur { display: grid; gap: 2px; padding: 2px; background: var(--creux); border-radius: 10px; overflow: hidden; }
-.choix { grid-template-columns: 1fr 1fr; }
+.reglage { display: grid; gap: 6px; min-width: 0; padding: 0; border: 0; }
+.reglage legend { padding: 0 0 6px; }
+
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .choix label { position: relative; display: grid; cursor: pointer; }
 .choix input { position: absolute; inset: 0; opacity: 0; }
 .choix span {
-  position: relative;
   display: grid;
-  place-items: center;
-  min-height: 62px;
-  padding: 18px 8px 8px;
-  background: var(--panneau);
-  color: var(--texte-doux);
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: center;
-}
-.choix span::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  width: 26px;
-  height: 4px;
-  border-radius: 2px;
-  background: #55525e;
-}
-.choix input:checked + span { background: var(--touche); color: var(--texte); }
-.choix input:checked + span::before { background: var(--dore); box-shadow: 0 0 10px 1px rgb(255 203 46 / 0.6); }
-.choix input:focus-visible + span { outline: 3px solid var(--texte); outline-offset: -3px; }
-
-.compteur { grid-template-columns: 1fr 1fr 1fr; }
-.compteur button {
-  min-height: 60px;
-  border: 0;
-  background: var(--touche);
-  color: var(--texte);
-  font: 700 32px/1 var(--lisible);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.compteur button:disabled { background: var(--panneau); color: #6d6976; cursor: default; }
-.compteur button:focus-visible { outline-offset: -3px; }
-.compteur output {
-  display: grid;
-  place-items: center;
-  color: var(--dore);
-  font: 700 36px/1 var(--lisible);
-  text-shadow: 0 0 18px rgb(255 203 46 / 0.4);
-}
-
-#a-lire { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 18px; }
-#a-lire dt { color: var(--texte-doux); }
-#a-lire dd { font-weight: 700; }
-#a-lire .aide { font-weight: 500; }
-
-/* Le départ reste collé en bas de l'écran, sous le pouce */
-.lancement {
-  position: sticky;
-  bottom: 0;
-  display: grid;
+  grid-template-columns: 12px 1fr;
+  align-items: center;
   gap: 10px;
-  margin: 0 calc(-1 * var(--marge)) calc(-1 * max(16px, env(safe-area-inset-bottom)));
-  padding: 12px var(--marge) max(18px, env(safe-area-inset-bottom));
-  background: var(--panneau);
-  border-top: 2px solid var(--creux);
+  min-height: 58px;
+  padding: 6px 10px 6px 14px;
+  background: #10303a;
+  clip-path: var(--coins);
+  color: var(--brume);
+  line-height: 0.95;
 }
-#consigne { font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+/* L'ampoule : éteinte, ou allumée devant le choix en cours */
+.choix span::before { content: ""; width: 12px; height: 12px; background: linear-gradient(#6a4d58, #6a4d58) 2px 2px / 6px 6px no-repeat #4c3344; clip-path: polygon(0 2px, 2px 2px, 2px 0, 10px 0, 10px 2px, 12px 2px, 12px 10px, 10px 10px, 10px 12px, 2px 12px, 2px 10px, 0 10px); }
+.choix input:checked + span { background: var(--canard); color: var(--creme); }
+.choix input:checked + span::before { background: linear-gradient(#fffbe6, #fffbe6) 2px 2px / 6px 6px no-repeat #ffd05c; }
+.choix input:focus-visible + span { outline: 4px solid var(--or-clair); outline-offset: -8px; }
 
-/* ---------- La partie lancée (provisoire) ---------- */
+.compteur { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.compteur button { min-height: 56px; border: 0; background: var(--canard); clip-path: var(--coins); color: var(--creme); font: 400 40px/1 var(--titres); cursor: pointer; touch-action: manipulation; }
+.compteur button:active { background: var(--petrole); }
+.compteur button:disabled { background: #10303a; color: #45676c; cursor: default; }
+.compteur button:focus-visible { outline-offset: -8px; }
+.compteur output { display: grid; place-items: center; background: var(--encre); clip-path: var(--coins); color: var(--or); font: 400 42px/1 var(--titres); }
 
-.equipe { display: flex; flex-wrap: wrap; gap: 10px; }
+#a-lire { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; }
+#a-lire dt { color: var(--brume); }
 
 /* L'écran d'attente : le bouton de secours n'apparaît que si c'est long */
-.tardif { animation: apparaitre 0.3s 5s backwards; }
+.retour { padding-top: 24px; }
+.tardif { animation: apparaitre 0.1s 5s backwards; }
 @keyframes apparaitre { from { opacity: 0; visibility: hidden; } }
 
-/* ---------- Écran large (Chromebook) ou téléphone couché ---------- */
+/* ---------- Écran large (Chromebook) ---------- */
 
 @media (min-width: 820px) {
-  .accueil { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px 64px; min-height: calc(100dvh - 40px); }
-  .accueil .logo .ruban { font-size: 72px; }
-  .accueil .presentation { gap: 24px; }
-  .accueil .intro { font-size: 24px; }
+  .accueil { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 16px 56px; min-height: calc(100dvh - 16px); }
+  .accueil .intro { font-size: 30px; }
   .version { grid-column: 1 / -1; }
 
-  .salon { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 24px 56px; }
-  .cote-reglages > h2 { display: grid; align-items: center; min-height: 44px; margin-bottom: -10px; }
+  .salon { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 20px 48px; padding-top: 16px; }
   .cote-salle { grid-row: 1 / 3; }
-  .lancement { position: static; align-content: start; margin: 0; padding: 0; border: 0; }
-}
-
-@media (max-height: 480px) {
-  .lancement { position: static; }
 }

@@ -1,0 +1,21 @@
+/* La loge : le miroir embué qui cache le thème secret. Le décor et la buée sont dessinés par loge.js. */
+
+.loge { position: relative; }
+main.loge > .loge { margin: 0 calc(-1 * var(--marge)); }
+
+/* La glace, à l'intérieur du cadre à ampoules : 14 et 10 pixels du jeu, soit 28 et 20 points d'écran */
+.glace { position: absolute; top: 20px; right: 28px; left: 28px; height: 232px; overflow: hidden; background: #123641; }
+.ecrit { display: grid; align-content: center; gap: 8px; height: 100%; padding: 10px 14px; text-align: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#intitule { color: var(--brume); font-size: 23px; text-wrap: balance; }
+#theme { color: var(--corail); font: 400 clamp(32px, 10.4vw, 42px)/0.92 var(--titres); overflow-wrap: anywhere; text-wrap: balance; }
+#buee { position: absolute; inset: 0; height: 100%; cursor: grab; touch-action: none; }
+
+.provisoire { text-align: center; }
+
+/* Ici, c'est le miroir qui compte : les boutons de l'hôte restent en bas de la page, sans la recouvrir */
+.loge .lancement { position: static; }
+
+@media (min-width: 820px) {
+  main.loge { max-width: 560px; padding-top: 12px; }
+  main.loge > .loge { margin: 0; }
+}
