@@ -9,7 +9,7 @@ import { accueil } from "./accueil.js";
 import { salon } from "./salon.js";
 import { loge } from "./loge.js";
 
-const VERSION = "Étape 3, version 1";
+const VERSION = "Étape 3, version 2";
 
 const racine = document.getElementById("ecran");
 const bandeau = creer("div", { id: "bandeau", role: "status", hidden: "" });

@@ -28,7 +28,7 @@ const structure = `
 
   <button class="touche" id="essuyer" type="button">Tout essuyer d’un coup</button>
   <div class="dialogue">
-    <p>Ton thème secret est écrit sur le miroir. Frotte-le avec ton doigt pour le lire&nbsp;: la buée revient toute seule.</p>
+    <p>Ton thème secret est écrit sur le miroir. Frotte la buée avec ton doigt pour le lire&nbsp;: elle revient toute seule.</p>
     <p id="soupcon"></p>
   </div>
   <p class="aide provisoire">La recherche de chansons arrive à l’étape 4.</p>
