@@ -193,7 +193,7 @@ function resume(chansons, artistes) {
   if (chansons > 0) return "Touche une chanson pour l’écouter.";
   if (chez) return "Aucun extrait à écouter pour cet artiste.";
   if (sorte === "titre") return `Aucune chanson trouvée pour « ${faite.texte} ».`;
-  return artistes > 0 ? "Touche un artiste pour voir ses chansons." : `Aucun artiste trouvé pour « ${faite.texte} ». Écris seulement son nom.`;
+  return artistes > 0 ? "Touche un artiste. Si plusieurs ont le même nom, le plus connu est en haut." : `Aucun artiste trouvé pour « ${faite.texte} ». Écris seulement son nom.`;
 }
 
 function dire(texte, alerte = false) {

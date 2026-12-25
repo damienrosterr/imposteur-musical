@@ -89,6 +89,7 @@ function afficher(nouvelle) {
     page.theme.textContent = typo(texte[0].toUpperCase() + texte.slice(1));
     derniereManche = Date.now();
     embuer();
+    scrollTo(0, 0); // on était en bas, à voir qui était prêt : retour au miroir
     noterTheme(manche.vrai);
   }
   page.soupcon.textContent = typo(manche.mode === "annonce"

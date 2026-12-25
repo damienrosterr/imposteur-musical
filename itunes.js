@@ -22,7 +22,7 @@ export async function chercherChansons(texte) {
 
 // Renvoie des artistes : { id, nom, genre }
 export async function chercherArtistes(texte) {
-  const trouves = await demander("search", { term: nettoyer(texte), entity: "musicArtist", limit: 8 });
+  const trouves = await demander("search", { term: nettoyer(texte), entity: "musicArtist", limit: 6 });
   return trouves
     .filter((artiste) => artiste.artistId && artiste.artistName)
     .map((artiste) => ({ id: artiste.artistId, nom: artiste.artistName, genre: artiste.primaryGenreName ?? "" }));
