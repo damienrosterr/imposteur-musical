@@ -1,137 +1,193 @@
-// Étape 1 : la balance. On vérifie que la page, la base et le direct entre écrans fonctionnent.
-// Ce fichier sera remplacé par l'accueil du jeu à l'étape 2.
+// Le chef d'orchestre : il suit la salle en direct et choisit l'écran à montrer.
 
-import {
-  adresseRemplie, adresseValide, suivreConnexion, ecouter, ecrire, effacerSiDeconnecte, HEURE_DU_SERVEUR,
-} from "./base.js";
+import { adresseValide, suivreConnexion, ecouter } from "./base.js";
+import { moi, retenir, nouveauNumero, verifierIdentite } from "./joueur.js";
+import { signalerPresence, noterAbsences, absentDepuis } from "./presence.js";
+import { listeJoueurs, nettoyerCode, quitterSalle, devenirHote } from "./salle.js";
+import { typo, creer } from "./affichage.js";
+import { accueil } from "./accueil.js";
+import { salon } from "./salon.js";
+import { partie } from "./partie.js";
 
-const VERSION = "Étape 1, version 1";
-const SALLE = "salles/TEST";
+const VERSION = "Étape 2, version 1";
 
-const afficheur = document.getElementById("afficheur");
-const bouton = document.getElementById("signal");
+const racine = document.getElementById("ecran");
+const bandeau = creer("div", { id: "bandeau", role: "status", hidden: "" });
+racine.before(bandeau);
 
-// Règle une tranche de la console. États possibles : eteint, attente, ok, panne.
-function regler(tranche, etat, texte) {
-  const element = document.getElementById(tranche);
-  element.dataset.etat = etat;
-  element.querySelector(".etat").textContent = texte;
+let ecranActuel = null;
+let salle = null; // la dernière version reçue de la salle
+let sArreter = () => {}; // coupe l'écoute et la présence de la salle en cours
+
+// ---------- Les écrans ----------
+
+// L'écran d'attente, le temps de retrouver sa salle après un rechargement.
+const retour = {
+  nom: "retour",
+  structure: `<p class="intro" id="ou"></p><button class="touche tardif" id="abandonner" type="button">Retourner à l’accueil</button>`,
+  installer(zone) {
+    zone.querySelector("#ou").textContent = `Retour dans la salle ${moi.salle}…`;
+    zone.querySelector("#abandonner").addEventListener("click", () => sortir());
+  },
+  afficher() {},
+};
+
+function montrer(ecran, donnees) {
+  if (ecran !== ecranActuel) {
+    ecranActuel = ecran;
+    racine.className = ecran.nom;
+    racine.innerHTML = ecran.structure;
+    ecran.installer(racine, { entrer, quitter, version: VERSION });
+    scrollTo(0, 0);
+  }
+  ecran.afficher(donnees);
 }
 
-// Écrit une phrase sur l'afficheur, sans laisser un « : » ou un « ! » seul en début de ligne.
+// ---------- Entrer et sortir ----------
+
+function entrer(code) {
+  retenir({ salle: code });
+  history.replaceState(null, "", `#${code}`); // l'adresse de la page sert aussi de lien d'invitation
+  const finPresence = signalerPresence(code, moi.id);
+  const finEcoute = ecouter(
+    `salles/${code}`,
+    (contenu) => { if (moi.salle === code) recevoir(contenu); },
+    (erreur) => sortir(`La base refuse l’accès (${erreur.message}).`),
+  );
+  sArreter = () => {
+    finEcoute();
+    finPresence();
+    clearTimeout(prochainRegard);
+    salle = null;
+    dire("");
+  };
+}
+
+function sortir(message = "", code = moi.salle) {
+  sArreter();
+  sArreter = () => {};
+  retenir({ salle: null });
+  history.replaceState(null, "", location.pathname);
+  document.title = "Imposteur musical";
+  ecranActuel = null; // même si l'accueil est déjà affiché, on le redessine : son formulaire était bloqué
+  montrer(accueil, { message, code });
+}
+
+// Le joueur a repris sa place sur un autre écran : ici, on redevient quelqu'un d'autre.
+function ceder() {
+  retenir({ id: nouveauNumero() });
+  sortir("Ta place est maintenant ouverte sur un autre écran.");
+}
+
+function quitter() {
+  const [code, etat] = [moi.salle, salle];
+  sortir("", "");
+  quitterSalle(code, etat);
+}
+
+// ---------- Suivre la salle ----------
+
+let prochainRegard;
+
+function recevoir(contenu) {
+  const moiDedans = contenu?.joueurs?.[moi.id];
+  if (!moiDedans) {
+    return sortir(contenu?.joueurs
+      ? `Tu as été retiré de la salle ${moi.salle}. Si c’est une erreur, tu peux y entrer à nouveau.`
+      : `La salle ${moi.salle} est fermée.`);
+  }
+  if (moiDedans.onglet !== moi.onglet) return ceder();
+  const ancienHote = salle?.hote;
+  salle = contenu;
+  document.title = `${moiDedans.pseudo}, salle ${moi.salle}`;
+  if (ancienHote && ancienHote !== salle.hote) annoncerHote();
+  rafraichir();
+}
+
+function rafraichir() {
+  if (!salle) return;
+  const joueurs = listeJoueurs(salle);
+  noterAbsences(joueurs);
+  montrer(salle.etat === "salon" ? salon : partie, salle);
+  montrerBandeau();
+
+  // Une absence ne se voit qu'au bout de quelques secondes : on revient donc regarder un peu plus tard.
+  clearTimeout(prochainRegard);
+  if (joueurs.some((joueur) => !joueur.present)) prochainRegard = setTimeout(rafraichir, 1000);
+}
+
+// ---------- Le bandeau du haut : coupure, hôte disparu, annonce ----------
+
+let relie = true; // on ne crie pas à la coupure pendant les premières secondes
+let annonce = "";
+let finAnnonce;
+
 function dire(texte) {
-  afficheur.textContent = texte.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+  clearTimeout(finAnnonce);
+  annonce = texte;
+  if (texte) finAnnonce = setTimeout(() => dire(""), 6000);
+  montrerBandeau();
 }
 
-// Un numéro par onglet : il survit à un rechargement, mais deux onglets ont deux numéros.
-function numeroOnglet() {
-  let numero = sessionStorage.getItem("numero");
-  if (!numero) {
-    numero = Math.random().toString(36).slice(2, 10);
-    sessionStorage.setItem("numero", numero);
-  }
-  return numero;
+function annoncerHote() {
+  const hote = listeJoueurs(salle).find((joueur) => joueur.estHote);
+  if (hote) dire(hote.estMoi ? "Tu es maintenant l’hôte : à toi de régler et de lancer." : `${hote.pseudo} est maintenant l’hôte.`);
 }
 
-// Fait réagir tout l'écran quand un signal passe.
-let finDuFlash;
-function flasher() {
-  clearTimeout(finDuFlash);
-  document.body.classList.remove("flash");
-  void document.body.offsetWidth; // relance l'animation même si deux signaux se suivent
-  document.body.classList.add("flash");
-  finDuFlash = setTimeout(() => document.body.classList.remove("flash"), 900);
-  navigator.vibrate?.(80);
+function montrerBandeau() {
+  const hoteParti = salle && relie && salle.hote !== moi.id && hoteAbsent();
+  let texte = annonce;
+  if (!relie) texte = "Pas de connexion. On se rebranche…";
+  else if (hoteParti) texte = salle.joueurs[salle.hote] ? `${salle.joueurs[salle.hote].pseudo}, l’hôte, n’est plus connecté.` : "L’hôte est parti.";
+
+  const contenu = typo(texte) + (hoteParti ? "+" : "");
+  if (bandeau.dataset.contenu === contenu) return; // rien de neuf : on ne touche pas au bouton
+  bandeau.dataset.contenu = contenu;
+  bandeau.hidden = !texte;
+  bandeau.classList.toggle("coupure", !relie);
+  bandeau.replaceChildren(creer("p", {}, typo(texte)));
+  if (hoteParti) {
+    const prendre = creer("button", { class: "touche", type: "button" }, "Devenir l’hôte");
+    prendre.addEventListener("click", () => devenirHote(moi.salle, salle.hote));
+    bandeau.append(prendre);
+  }
 }
 
-function brancher() {
-  const numero = numeroOnglet();
-  const maPlace = `${SALLE}/ecrans/${numero}`;
-  let relie = false;
-  let refuse = false;
-  let nombreEcrans = 0;
+// L'hôte a disparu depuis 10 secondes, ou ne fait plus partie de la salle.
+function hoteAbsent() {
+  return !salle.joueurs[salle.hote] || absentDepuis(salle.hote, 10);
+}
 
-  function afficherEcrans() {
-    if (refuse) return;
-    if (!relie) return regler("direct", "attente", "En attente");
-    regler("direct", nombreEcrans >= 2 ? "ok" : "attente", nombreEcrans >= 2 ? `${nombreEcrans} écrans` : "1 écran");
-    dire(nombreEcrans >= 2
-      ? "Tout est branché. Appuie sur le bouton : tous les écrans ouverts doivent réagir."
-      : "La base répond. Ouvre maintenant cette page sur un deuxième écran, ton téléphone par exemple.");
-  }
+// ---------- Démarrage ----------
 
-  function signalerRefus() {
-    refuse = true;
-    bouton.disabled = true;
-    regler("base", "panne", "Refusée");
-    regler("direct", "eteint", "Éteint");
-    dire("La base répond mais refuse l’accès : ses règles ne sont pas encore publiées. Reprends l’action « Colle les règles » du guide, puis recharge la page.");
-  }
-
-  regler("base", "attente", "Connexion…");
-  dire("Connexion à la base…");
-  setTimeout(() => {
-    if (relie || refuse) return;
-    regler("base", "panne", "Muette");
-    dire("La base ne répond pas. Vérifie le réseau, puis l’adresse écrite dans config-firebase.js.");
-  }, 12000);
-
-  suivreConnexion(async (connecte) => {
-    if (refuse) return;
-    if (!connecte) {
-      if (relie) {
-        regler("base", "panne", "Coupée");
-        dire("Connexion perdue. La page se rebranche toute seule dès que le réseau revient.");
-      }
-      relie = false;
-      bouton.disabled = true;
-      afficherEcrans();
-      return;
-    }
-    try {
-      // On s'inscrit dans la liste des écrans, et on demande à en être retiré en partant.
-      await effacerSiDeconnecte(maPlace);
-      await ecrire(maPlace, HEURE_DU_SERVEUR);
+let minuteurCoupure;
+function suivreReseau() {
+  suivreConnexion((ok) => {
+    clearTimeout(minuteurCoupure);
+    if (ok) {
       relie = true;
-      bouton.disabled = false;
-      regler("base", "ok", "Reliée");
-      afficherEcrans();
-    } catch {
-      signalerRefus();
+      montrerBandeau();
+    } else {
+      minuteurCoupure = setTimeout(() => {
+        relie = false;
+        montrerBandeau();
+      }, 3000);
     }
-  });
-
-  ecouter(`${SALLE}/ecrans`, (ecrans) => {
-    nombreEcrans = Object.keys(ecrans ?? {}).length;
-    afficherEcrans();
-  }, signalerRefus);
-
-  let premiereLecture = true;
-  ecouter(`${SALLE}/signal`, (signal) => {
-    // La première lecture donne le dernier signal déjà envoyé : on l'ignore.
-    if (premiereLecture) {
-      premiereLecture = false;
-      return;
-    }
-    if (!signal) return;
-    flasher();
-    dire(signal.de === numero ? "Signal envoyé à tous les écrans." : "Signal reçu d’un autre écran !");
-  }, signalerRefus);
-
-  bouton.addEventListener("click", () => {
-    ecrire(`${SALLE}/signal`, { de: numero, envoi: Date.now() }).catch(signalerRefus);
   });
 }
 
-document.getElementById("version").textContent = VERSION;
-regler("page", "ok", "En ligne");
+if (!adresseValide) throw new Error("l'adresse de la base, dans config-firebase.js, n'a pas la bonne forme");
 
-if (!adresseRemplie) {
-  regler("base", "eteint", "À brancher");
-  dire("Ta page est en ligne. Il reste à créer la base : continue avec la partie Firebase du guide.");
-} else if (!adresseValide) {
-  regler("base", "panne", "À corriger");
-  dire("L’adresse écrite dans config-firebase.js n’a pas la bonne forme. Elle commence par https:// et finit par firebasedatabase.app.");
+await verifierIdentite();
+suivreReseau();
+
+// Un lien d'invitation vers une autre salle l'emporte sur la salle où l'on était.
+const codeDuLien = nettoyerCode(location.hash);
+if (moi.salle && (codeDuLien === "" || codeDuLien === moi.salle)) {
+  montrer(retour);
+  entrer(moi.salle);
 } else {
-  brancher();
+  retenir({ salle: null });
+  montrer(accueil, { code: codeDuLien });
 }
+addEventListener("hashchange", () => location.reload());
