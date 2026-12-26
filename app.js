@@ -14,7 +14,7 @@ import { debat } from "./debat.js";
 import { verdict } from "./verdict.js";
 import { podium } from "./podium.js";
 
-const VERSION = "Étape 6, version 1";
+const VERSION = "Étape 6, version 2";
 
 const racine = document.getElementById("ecran");
 const bandeau = creer("div", { id: "bandeau", role: "status", hidden: "" });

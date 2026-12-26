@@ -14,6 +14,7 @@
 import { transformer, HEURE_DU_SERVEUR } from "./base.js";
 import { listeJoueurs } from "./salle.js";
 import { chargerThemes, empechement } from "./manche.js";
+import { simplifier } from "./chansons.js";
 import { melanger } from "./ecoute.js";
 import { moi } from "./joueur.js";
 
@@ -70,18 +71,30 @@ export async function cloreSiComplet(code, salle) {
   }
 }
 
-// Le vrai thème, mélangé à d'autres de la même famille : ses voisins dans themes.txt, si possible jamais joués ce soir.
+// Le vrai thème, mélangé à d'autres qui lui ressemblent. Sinon, sa tournure le trahirait : l'imposteur, qui a reçu
+// « Chanson qui donne envie de voyager », reconnaîtrait aussitôt « Chanson qui donne envie de tout plaquer ».
 async function choisirPropositions({ manche: { vrai, faux }, themesJoues }) {
   const { paires } = await chargerThemes();
   const joues = Object.values(themesJoues ?? {});
-  const place = Math.max(0, paires.findIndex((paire) => paire.vrai === vrai));
-  const voisins = paires
-    .map((paire, i) => ({ theme: paire.vrai, distance: Math.abs(i - place) + (joues.includes(paire.vrai) ? paires.length : 0) }))
+  const autres = paires
+    .filter((paire) => paire.vrai !== vrai)
+    .flatMap((paire) => [paire.vrai, paire.faux].map((theme) => ({
+      theme,
+      note: Math.max(ressemblance(theme, vrai), ressemblance(theme, faux)) - (joues.includes(paire.vrai) ? 100 : 0), // déjà vu ce soir
+    })))
     .filter(({ theme }) => theme !== vrai && theme !== faux)
-    .sort((a, b) => a.distance - b.distance)
+    .sort((a, b) => b.note - a.note)
     .map(({ theme }) => theme);
-  const autres = melanger([...new Set(voisins)].slice(0, 2 * PROPOSITIONS)).slice(0, PROPOSITIONS - 1);
-  return melanger([vrai, ...autres]);
+  const leurres = melanger([...new Set(autres)].slice(0, 2 * PROPOSITIONS)).slice(0, PROPOSITIONS - 1);
+  return melanger([vrai, ...leurres]);
+}
+
+// Compte surtout les mots identiques au début de la phrase, puis les mots en commun, sauf les tout petits.
+function ressemblance(a, b) {
+  const [motsA, motsB] = [a, b].map((theme) => simplifier(theme).split(" "));
+  const different = motsA.findIndex((mot, i) => mot !== motsB[i]);
+  const debut = different === -1 ? motsA.length : different;
+  return 2 * debut + motsA.filter((mot) => mot.length > 3 && motsB.includes(mot)).length;
 }
 
 // ---------- Deviner ----------
