@@ -1,0 +1,6 @@
+[["1", "Essayer le son", "Au salon, tout en bas. Sur le téléphone de l’hôte seulement.", "g1"],
+ ["2", "Lancer l’écoute", "Quand les trois joueurs ont validé leur chanson.", "g2"],
+ ["3", "Le téléphone de l’hôte", "La musique sort d’ici. Le compteur descend de 15 à 0.", "g3"],
+ ["3", "Les deux autres", "La même chose, à la même seconde, mais sans le son.", "g4"],
+ ["5", "Après un rechargement", "Tout est retrouvé. Un appui, et la musique reprend.", "g5"],
+ ["6", "Après la dernière", "« Manche suivante » s’allume quand tout a été écouté.", "g6"]]

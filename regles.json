@@ -1,0 +1,1 @@
+{"rules":{"salles":{"$code":{".read":true,".write":"$code.matches(/^[A-Z]{4}$/)"}}}}
