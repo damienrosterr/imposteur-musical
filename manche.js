@@ -9,11 +9,13 @@
 //   imposteur   son numéro de joueur
 //   chansons    les chansons validées, une par joueur (voir chansons.js)
 //   ecoute      l'ordre de passage et le morceau en cours, une fois l'écoute lancée (voir ecoute.js)
+//   vote        les bulletins, puis le résultat, une fois le vote ouvert (voir vote.js)
 //
 // Et salles/CODE/themesJoues garde les thèmes déjà sortis dans cette salle.
 
 import { modifier } from "./base.js";
 import { listeJoueurs, nomHote, MINIMUM } from "./salle.js";
+import { classement } from "./points.js";
 import { moi } from "./joueur.js";
 
 const auHasard = (liste) => liste[Math.floor(Math.random() * liste.length)];
@@ -25,6 +27,7 @@ let chargement;
 // Lit themes.txt. Renvoie { paires, erreurs } : « erreurs » donne les numéros des lignes mal écrites, ignorées.
 export function chargerThemes() {
   chargement ??= fetch("themes.txt").then((reponse) => reponse.text()).then(lireThemes);
+  chargement.catch(() => { chargement = null; }); // une coupure du réseau : on pourra réessayer
   return chargement;
 }
 
@@ -65,7 +68,7 @@ export function noterTheme(vrai) {
 
 // ---------- Tirer une manche ----------
 
-// Lance une nouvelle manche. Elle porte le numéro 1 si l'on vient du salon.
+// Lance une nouvelle manche. Si l'on vient du salon, c'est une nouvelle partie : manche 1, et tout le monde à zéro.
 export async function nouvelleManche(code, salle) {
   const { paires } = await chargerThemes();
   if (paires.length === 0) throw new Error("aucun thème lisible dans themes.txt");
@@ -79,10 +82,12 @@ export async function nouvelleManche(code, salle) {
   // Un joueur absent ne peut pas être l'imposteur : la manche n'aurait pas de sens.
   const joueurs = listeJoueurs(salle);
   const connectes = joueurs.filter((joueur) => joueur.present);
+  const enPartie = salle.etat === "manche";
   return modifier(`salles/${code}`, {
+    ...(enPartie ? scoresAJour(salle) : scoresAZero(salle)),
     etat: "manche",
     manche: {
-      numero: salle.etat === "manche" ? salle.manche.numero + 1 : 1,
+      numero: enPartie ? salle.manche.numero + 1 : 1,
       mode: salle.reglages.mode,
       vrai, faux, indice,
       imposteur: auHasard(connectes.length ? connectes : joueurs).id,
@@ -94,6 +99,15 @@ export async function nouvelleManche(code, salle) {
 export function revenirAuSalon(code) {
   return modifier(`salles/${code}`, { etat: "salon", manche: null });
 }
+
+// La partie est finie : tout le monde passe au podium.
+export function finirPartie(code, salle) {
+  return modifier(`salles/${code}`, { ...scoresAJour(salle), etat: "podium", manche: null });
+}
+
+// Range dans le score de chacun les points de la manche qui se termine.
+const scoresAJour = (salle) => Object.fromEntries(classement(salle).map(({ id, total }) => [`joueurs/${id}/score`, total]));
+const scoresAZero = (salle) => Object.fromEntries(listeJoueurs(salle).map(({ id }) => [`joueurs/${id}/score`, 0]));
 
 // ---------- Ce que chacun voit ----------
 
@@ -120,4 +134,11 @@ export function empechement(salle) {
     return `L’imposteur a quitté la salle : ${jeCommande ? "relance une manche." : `${nomHote(salle)} va relancer une manche.`}`;
   }
   return "";
+}
+
+// Ce que l'hôte peut faire dans ce cas : ce qui est écrit sur sa touche, et ce qu'elle fait. null si tout va bien.
+export function issue(code, salle) {
+  if (listeJoueurs(salle).length < MINIMUM) return { texte: "Revenir au salon", agir: () => revenirAuSalon(code) };
+  if (imposteurParti(salle)) return { texte: "Manche suivante", agir: () => nouvelleManche(code, salle) };
+  return null;
 }

@@ -25,7 +25,7 @@ export function lancerEcoute(code, salle) {
   });
 }
 
-function melanger(liste) {
+export function melanger(liste) {
   const reste = [...liste];
   return liste.map(() => reste.splice(Math.floor(Math.random() * reste.length), 1)[0]);
 }
@@ -51,14 +51,19 @@ function avancer(code, { manche }, changements) {
 
 // ---------- Le morceau en cours ----------
 
-// Le morceau à l'affiche : { rang, joueur, chanson, depart }, sa place { numero, total } et celui d'après, { suivant }.
-// Quand un joueur s'en va, sa chanson part avec lui : on passe alors à la suivante.
-export function morceauEnCours(salle) {
-  const { ordre, rang, depart } = salle.manche.ecoute;
+// Tous les morceaux, dans l'ordre de passage : { rang, joueur, chanson }. Quand un joueur s'en va, le sien part avec lui.
+export function programmeDe(salle) {
   const joueurs = listeJoueurs(salle);
-  const programme = Object.values(ordre)
+  return Object.values(salle.manche.ecoute.ordre)
     .map((id, place) => ({ rang: place, joueur: joueurs.find((joueur) => joueur.id === id), chanson: chansonDe(salle, id) }))
     .filter(({ joueur, chanson }) => joueur && chanson);
+}
+
+// Le morceau à l'affiche : { rang, joueur, chanson, depart }, sa place { numero, total } et celui d'après, { suivant }.
+// Si le joueur à l'affiche s'en va, on passe à la suivante.
+export function morceauEnCours(salle) {
+  const { rang, depart } = salle.manche.ecoute;
+  const programme = programmeDe(salle);
   const trouve = programme.findIndex((morceau) => morceau.rang >= rang);
   const place = trouve === -1 ? programme.length - 1 : trouve;
   return {

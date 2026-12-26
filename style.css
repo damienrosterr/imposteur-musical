@@ -5,3 +5,5 @@
 @import url("loge.css");   /* le thème secret, devant le miroir */
 @import url("recherche.css"); /* le choix de la chanson : la recherche, le bac à disques, la platine */
 @import url("concert.css"); /* l'écoute, un morceau après l'autre */
+@import url("debat.css");   /* le débat et le vote */
+@import url("verdict.css"); /* la révélation, les points et le podium */

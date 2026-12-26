@@ -2,12 +2,13 @@
 // Ce fichier ne dessine rien. Il lit et écrit dans la base, à l'adresse salles/CODE :
 //
 //   creation    heure de création
-//   etat        « salon », ou « manche » une fois la partie lancée
+//   etat        « salon », « manche » une fois la partie lancée, « podium » quand elle est finie
 //   manche      le thème et les rôles de la manche en cours (voir manche.js)
 //   themesJoues les thèmes déjà sortis dans cette salle
 //   hote        numéro du joueur qui commande
 //   reglages    mode, diffusion, manches
 //   joueurs     numéro → pseudo, couleur, arrivee, score, onglet   (reste quand le téléphone se coupe)
+//               le score ne compte la manche en cours qu'une fois passé à la suite (voir points.js)
 //   presence    numéro → connexions ouvertes                       (disparaît quand il se coupe)
 
 import { lire, ecrire, modifier, transformer, HEURE_DU_SERVEUR } from "./base.js";

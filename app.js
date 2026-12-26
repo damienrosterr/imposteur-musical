@@ -10,8 +10,11 @@ import { accueil } from "./accueil.js";
 import { salon } from "./salon.js";
 import { loge } from "./loge.js";
 import { concert } from "./concert.js";
+import { debat } from "./debat.js";
+import { verdict } from "./verdict.js";
+import { podium } from "./podium.js";
 
-const VERSION = "Étape 5, version 2";
+const VERSION = "Étape 6, version 1";
 
 const racine = document.getElementById("ecran");
 const bandeau = creer("div", { id: "bandeau", role: "status", hidden: "" });
@@ -53,7 +56,9 @@ function fermer() {
 }
 
 function ecranDeLaSalle({ etat, manche }) {
+  if (etat === "podium") return podium;
   if (etat !== "manche" || !manche) return salon;
+  if (manche.vote) return manche.vote.clos ? verdict : debat;
   return manche.ecoute ? concert : loge;
 }
 

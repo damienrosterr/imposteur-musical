@@ -1,6 +1,6 @@
 // La salle de music-hall : le rideau, l'enseigne en ampoules et les musiciens.
 // Fermée sur l'accueil, avec le nom du jeu. Ouverte au salon, avec le code et un musicien par joueur.
-// L'écoute reprend les mêmes éléments, voir vedette.js.
+// L'écoute, le vote et le podium reprennent les mêmes éléments : voir vedette.js, projecteur.js et podium.js.
 
 import {
   LARGEUR, HAUTEUR, NUIT, VELOURS, OR, BOIS, ENCRE, rect, tramer, musicien, ampoule,
@@ -189,7 +189,7 @@ export function ouvrirScene(toile, code) {
 }
 
 // La marche où se tient le deuxième rang.
-function estrade(c, l, h) {
+export function estrade(c, l, h) {
   const y = h - RAMPE - PLANCHER - 1;
   rect(c, BOIS[4], EMBRASSE, y, l - 2 * EMBRASSE, 1);
   rect(c, BOIS[2], EMBRASSE, y + 1, l - 2 * EMBRASSE, 5);

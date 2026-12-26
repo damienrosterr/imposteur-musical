@@ -2,9 +2,10 @@
 // L'hôte mène la danse. Son téléphone charge l'extrait, donne le départ à tous les autres et joue la musique.
 // Avec le réglage « Chacun son téléphone », ils la jouent tous en même temps.
 
-import { listeJoueurs, jeDiffuse, nomHote, MINIMUM } from "./salle.js";
-import { empechement, imposteurParti, nouvelleManche, revenirAuSalon } from "./manche.js";
+import { jeDiffuse, nomHote } from "./salle.js";
+import { empechement, issue } from "./manche.js";
 import { DUREE, FONDU, morceauEnCours, secondesPassees, donnerDepart, passerA } from "./ecoute.js";
+import { ouvrirVote } from "./vote.js";
 import { sonoAllumee, allumerSono, suivreSono, charger, oublierSauf, jouerSon, couperSon } from "./son.js";
 import { fiche, ecrireFiche, imageDe } from "./platine.js";
 import { garderAllume } from "./veille.js";
@@ -191,18 +192,16 @@ function consigne(jeCommande, muet, fini) {
   if (panne) return `Cet extrait ne se charge pas.${jeCommande ? " Réessaie, ou passe à la suite." : ""}`;
   if (decouvert !== morceau.rang) return "On change de disque…";
   if (!fini) return jeDiffuse(salle) ? "" : `C’est ${nomHote(salle)} qui passe la musique.`;
-  if (!morceau.suivant) return "C’était le dernier ! Débattez, puis votez à main levée.";
+  if (!morceau.suivant) return `C’était le dernier !${jeCommande ? "" : ` ${nomHote(salle)} va ouvrir le vote.`}`;
   return jeCommande ? "" : `${nomHote(salle)} va lancer la suite.`;
 }
 
 // La touche rouge de l'hôte : ce qui est écrit dessus, et ce qu'elle fait.
 function suite() {
-  const salon = { texte: "Revenir au salon", agir: () => revenirAuSalon(moi.salle) };
-  const relance = { texte: "Manche suivante", agir: () => nouvelleManche(moi.salle, salle) };
-  if (listeJoueurs(salle).length < MINIMUM) return salon;
-  if (imposteurParti(salle)) return relance;
+  const secours = issue(moi.salle, salle);
+  if (secours) return secours;
   if (morceau.suivant) return { texte: "Suivant", agir: () => passerA(moi.salle, salle, morceau.suivant) };
-  return salle.manche.numero < salle.reglages.manches ? relance : salon; // provisoire : ici viendra le vote (étape 6)
+  return { texte: "Passer au vote", agir: () => ouvrirVote(moi.salle, salle) };
 }
 
 export const concert = { nom: "concert", structure, installer, afficher, ranger };

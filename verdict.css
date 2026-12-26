@@ -1,0 +1,52 @@
+/* Le verdict et le podium : l'annonce, les deux thèmes, le classement. */
+
+/* La page remplit au moins l'écran, pour que les commandes en touchent toujours le bas */
+main.verdict, main.podium {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - env(safe-area-inset-top) - max(16px, env(safe-area-inset-bottom)));
+}
+.verdict .lancement, .podium .lancement { margin-top: auto; }
+
+.annonce { display: grid; gap: 6px; text-align: center; text-wrap: balance; }
+.annonce h2 { color: var(--or); font-size: 52px; line-height: 0.85; overflow-wrap: anywhere; }
+.annonce p { font-size: 26px; line-height: 1.05; }
+
+.devinette { display: grid; min-width: 0; padding: 0; border: 0; }
+.devinette .choix { grid-template-columns: minmax(0, 1fr); }
+.devinette .choix span { min-height: 56px; color: var(--creme); font-size: 24px; }
+
+.verdict .dialogue { gap: 12px; }
+.etiquette, .theme { display: block; }
+.etiquette { color: #6b4a3a; font-size: 21px; }
+.theme { font: 400 31px/0.95 var(--titres); overflow-wrap: anywhere; }
+.theme::first-letter { text-transform: uppercase; }
+
+.points { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.classement { display: grid; gap: 6px; padding: 0; list-style: none; }
+.classe {
+  display: grid;
+  grid-template-columns: 26px 56px minmax(0, 1fr) auto minmax(34px, auto);
+  align-items: center;
+  column-gap: 8px;
+  min-height: 58px;
+  padding: 0 14px 0 10px;
+  background: var(--petrole);
+  clip-path: var(--coins);
+}
+.classe.moi { background: var(--canard); }
+.rang { color: var(--brume); font: 400 30px/1 var(--titres); text-align: center; }
+.classe .portrait { height: 47px; }
+.qui { display: grid; gap: 1px; min-width: 0; padding: 6px 0; }
+.classe .note { padding: 0; font-size: 20px; line-height: 1; }
+.classe .note:empty { display: none; }
+.gain { color: var(--or); font: 400 28px/1 var(--titres); }
+.total { font: 400 38px/1 var(--titres); text-align: right; }
+
+@media (min-width: 820px) {
+  main.verdict, main.podium { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 48px; min-height: 0; padding-top: 12px; }
+  .verdict > .entete, .podium > .entete { grid-column: 1 / -1; }
+  .verdict > .scene, .podium > .scene, .verdict > .annonce, .podium > .annonce, .verdict > .lancement, .podium > .lancement { grid-column: 1; }
+  .devinette, .verdict > .dialogue, .points { grid-column: 2; }
+  .verdict > .points, .podium > .points, .devinette { grid-row: 2 / span 4; }
+}
