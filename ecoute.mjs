@@ -97,9 +97,9 @@ cE.itunes.panneSon = false; await elio.click("#reecouter"); ok("« Réessayer »
 await pause(900); await elio.click("#suite"); depart = await attendreDepart((await ecoute()).depart); await jusquA(depart, 1);
 
 // ---------- Le dernier morceau, puis la manche suivante ----------
-ok("dernier morceau : la suite attend qu'il soit fini", (await texte(elio, "#numero")) === "Morceau 4 sur 4" && (await texte(elio, "#suite")) === "Manche suivante" && !(await elio.isEnabled("#suite")), await texte(elio, "#numero"));
-await jusquA(depart, 15.3); ok("puis tout le monde est invité à débattre", await elio.isEnabled("#suite") && (await Promise.all(tous.map((p) => texte(p, "#consigne")))).every((t) => t.includes("votez à main levée")), await texte(lea, "#consigne"));
-await elio.click("#suite"); ok("manche suivante : chacun retrouve son miroir", (await Promise.all(tous.map((p) => jusqua(async () => (await texte(p, "#numero")) === "Manche 2 sur 5" && Boolean(await p.$("#theme")))))).every(Boolean));
+ok("dernier morceau : la suite attend qu'il soit fini", (await texte(elio, "#numero")) === "Morceau 4 sur 4" && (await texte(elio, "#suite")) === "Passer au vote" && !(await elio.isEnabled("#suite")), await texte(elio, "#numero"));
+await jusquA(depart, 15.3); ok("puis l'hôte peut ouvrir le vote", await elio.isEnabled("#suite") && (await Promise.all(tous.map((p) => texte(p, "#consigne")))).every((t) => t.includes("C’était le dernier")), await texte(lea, "#consigne"));
+await b.autreManche(elio); ok("manche suivante : chacun retrouve son miroir", (await Promise.all(tous.map((p) => jusqua(async () => (await texte(p, "#numero")) === "Manche 2 sur 5" && Boolean(await p.$("#theme")))))).every(Boolean));
 
 // ---------- Des joueurs s'en vont pendant l'écoute ----------
 await toutChoisir(); await rangerOrdre(elio, [zoe, lea, max, elio], max); depart = await attendreDepart(); await jusquA(depart, 2);
@@ -138,7 +138,4 @@ const tirages = await lea.evaluate(async () => { // dans une salle à part, sans
 const enTete = ["a", "b", "c", "d"].map((id) => tirages.vus.filter(([un]) => un === id).length); ok("ordre de passage au hasard, chaque joueur une fois", enTete.every((n) => n >= 6) && tirages.vus.every((o) => new Set(o).size === 4), enTete);
 ok("une écoute déjà lancée ne se relance pas", tirages.relance === false);
 
-// ---------- Dernière manche ----------
-await lea.evaluate(async (code) => { const { modifier } = await import("./base.js"); await modifier(`salles/${code}`, { "reglages/manches": 1, "manche/ecoute/rang": 2, "manche/ecoute/depart": Date.now() - 20000 }); }, code);
-ok("dernière manche finie : retour au salon", await jusqua(async () => (await texte(lea, "#suite")) === "Revenir au salon" && await lea.isEnabled("#suite")), await texte(lea, "#suite")); await pause(900); await lea.click("#suite"); await lea.waitForSelector("#code-salle");
 await b.sansErreur(tous); await b.bilan(nav, base, site);

@@ -106,6 +106,15 @@ export const voit = (p, s, t, ms) => jusqua(async () => (await texte(p, s)).incl
 export const deuxFois = async (p, s) => { await p.click(s); await pause(400); await p.click(s); };
 export const lancer = async (h, tous) => { await h.click("#lancer"); await Promise.all(tous.map((p) => p.waitForSelector("#theme"))); await pause(150); };
 export const autreManche = (h) => h.evaluate(async (code) => { const { nouvelleManche } = await import("./manche.js"), { lire } = await import("./base.js"); await nouvelleManche(code, await lire(`salles/${code}`)); }, h.url().split("#")[1]);
+// Saute le choix des chansons et l'écoute : le dernier morceau vient de finir. « ordre » : les pages, dans l'ordre de passage.
+const PRETES = [["Minuit passé", "Les Néons Fatigués", 101, 0], ["Été 97", "Mademoiselle Cobalt", 102, 2], ["Croissant de lune", "DJ Baguette", 103, 2], ["Poursuite", "The Midnight Heist", 106, 2], ["Le Dernier Tram", "Les Néons Fatigués", 101, 3], ["Rue des Lilas", "Mademoiselle Cobalt", 102, 0], ["Pont de pierre", "Kiddo Garonne", 104, 2], ["Sans filtre", "Vraiment Tout Cru", 105, 0], ["Étude de nuit n° 1", "Orchestre du Vieux Port", 108, 0], ["Escape Through the Old Town Rooftops at Four in the Morning", "The Midnight Heist", 106, 1]];
+export const finDEcoute = (h, ordre, imposteur) => h.evaluate(async ([code, ids, imposteur, pretes]) => {
+  const { modifier } = await import("./base.js");
+  const chansons = Object.fromEntries(ids.map((id, i) => { const [titre, artiste, n, k] = pretes[i]; return [id, { titre, artiste, pochette: `https://is1-ssl.mzstatic.com/image/thumb/Music/${n}-${k}.jpg/100x100bb.jpg`, extrait: `https://audio-ssl.itunes.apple.com/itunes-assets/${n * 1000 + k * 2}.m4a`, lien: `https://music.apple.com/fr/album/${n}?i=${n * 1000 + k * 2}` }]; }));
+  await modifier(`salles/${code}/manche`, { chansons, ecoute: { ordre: ids, rang: ids.length - 1, depart: Date.now() - 20000 }, imposteur });
+}, [h.url().split("#")[1], ordre.map((p) => p.moi), imposteur.moi, PRETES]);
+export const auVote = async (h, tous, imposteur) => { await finDEcoute(h, tous, imposteur); await jusqua(async () => (await texte(h, "#suite")) === "Passer au vote" && await h.isEnabled("#suite")); await pause(900); await h.click("#suite"); await Promise.all(tous.map((p) => p.waitForSelector("#suspects"))); };
+export const accuser = async (p, qui) => { await p.click(`.suspect[data-id="${qui.moi}"] input`); await p.click("#accuser"); };
 export const titres = (p) => p.$$eval("#bac .disque", (l) => l.map((e) => e.querySelector(".titre").textContent + " / " + e.querySelector(".artiste").textContent));
 export const chercher = async (p, quoi) => { await p.fill("#recherche", quoi); await p.press("#recherche", "Enter"); await jusqua(async () => !(await texte(p, "#message")).startsWith("Je fouille")); };
 export const toucher = (p, titre, artiste = "") => p.locator("#bac .disque", { hasText: titre }).filter({ hasText: artiste }).first().click();

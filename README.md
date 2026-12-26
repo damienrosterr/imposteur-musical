@@ -6,4 +6,4 @@ Les outils de test du jeu « Imposteur musical ». Cette branche est à part : r
     bash /home/claude/banc/installer.sh
     cd /home/claude/banc && node ecoute.mjs /home/claude/imposteur-musical
 
-Contrôles : `salon.mjs`, `manche.mjs`, `chansons.mjs`, `ecoute.mjs`. Chacun doit finir par « Tout passe. ».
+Contrôles : `salon.mjs`, `manche.mjs`, `chansons.mjs`, `ecoute.mjs`, `vote.mjs`. Chacun doit finir par « Tout passe. ».
