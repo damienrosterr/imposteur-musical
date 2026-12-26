@@ -1,7 +1,8 @@
 /* L'apparence commune : un petit music-hall en pixel art.
    Trois règles pour rester cohérent d'un écran à l'autre :
    - tout est à angles droits, avec des coins entaillés d'un cran : jamais d'arrondi, de flou ni de fondu ;
-   - la lumière, c'est de l'ampoule dorée : elle est réservée à l'enseigne, au code et à ce qui est choisi ;
+   - la lumière, c'est de l'ampoule dorée : elle est réservée à l'enseigne, au code, à ce qui est choisi
+     et aux secondes qui passent pendant l'écoute ;
    - le velours rouge, c'est l'action principale : un seul bouton rouge par écran.
    Les dessins (scène, musiciens, miroir) sont dans pixels.js, scene.js et loge.js. */
 
