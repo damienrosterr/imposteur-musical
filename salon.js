@@ -1,7 +1,8 @@
 // Le salon : le rideau s'ouvre sur la scène. Le code de la salle, les joueurs en direct, les réglages, le départ.
 
-import { listeJoueurs, changerReglage, MINIMUM, MAXIMUM, MANCHES_MAXIMUM } from "./salle.js";
+import { listeJoueurs, changerReglage, jeDiffuse, MINIMUM, MAXIMUM, MANCHES_MAXIMUM } from "./salle.js";
 import { chargerThemes, nouvelleManche } from "./manche.js";
+import { essayerSono } from "./son.js";
 import { absentDepuis } from "./presence.js";
 import { moi } from "./joueur.js";
 import { typo, creer, confirmer } from "./affichage.js";
@@ -66,6 +67,11 @@ const structure = `
       <p class="aide" id="themes"></p>
     </div>
     <dl id="a-lire"></dl>
+    <fieldset class="reglage" id="sono">
+      <legend>Le son</legend>
+      <button class="touche" id="essayer" type="button"></button>
+      <p class="aide" id="aide-son"></p>
+    </fieldset>
   </section>
 
   <footer class="lancement">
@@ -78,6 +84,7 @@ let salle;
 let changerScene; // donne à la scène la nouvelle liste de musiciens
 let manches; // nombre de manches affiché, pour les boutons − et +
 let changerEquipe; // met à jour la liste des joueurs
+let sonoEssayee = false; // sur ce téléphone, depuis l'ouverture de la page
 
 function installer(racine, actions) {
   page = Object.fromEntries([...racine.querySelectorAll("[id]")].map((element) => [element.id, element]));
@@ -91,6 +98,11 @@ function installer(racine, actions) {
   confirmer(page.quitter, "Quitter la salle ?", actions.quitter);
   page.inviter.addEventListener("click", inviter);
   page.lancer.addEventListener("click", () => nouvelleManche(moi.salle, salle));
+  page.essayer.addEventListener("click", () => {
+    essayerSono();
+    sonoEssayee = true;
+    afficherSono();
+  });
   chargerThemes().then(({ paires, erreurs }) => {
     page.themes.textContent = typo(erreurs.length === 0
       ? `${paires.length} paires de thèmes dans themes.txt.`
@@ -138,6 +150,7 @@ function afficher(nouvelle) {
   if (joueurs.length >= MAXIMUM) page.compte.textContent += ", complet";
   afficherJoueurs(joueurs, jeCommande);
   afficherReglages(salle.reglages, jeCommande);
+  afficherSono();
   afficherDepart(joueurs, jeCommande);
 }
 
@@ -180,6 +193,17 @@ function afficherReglages(reglages, jeCommande) {
     }),
     creer("dt", {}, "Manches"), creer("dd", {}, String(manches)),
   );
+}
+
+// Seulement sur le ou les téléphones qui joueront la musique. Un essai avant de commencer évite les surprises.
+function afficherSono() {
+  page.sono.hidden = !jeDiffuse(salle);
+  page.essayer.textContent = sonoEssayee ? "Refaire l’essai" : "Activer le son";
+  page["aide-son"].textContent = typo(sonoEssayee
+    ? "Tu as entendu quatre petites notes ? Sinon, monte le volume et vérifie que ton téléphone n’est pas en silencieux."
+    : salle.reglages.diffusion === "hote"
+      ? "C’est ton téléphone qui jouera la musique. Fais un essai, sur l’enceinte si tu en as une."
+      : "Chaque téléphone jouera la musique, le tien aussi. Fais un essai.");
 }
 
 // ---------- Le départ ----------

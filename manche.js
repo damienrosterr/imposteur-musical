@@ -8,11 +8,12 @@
 //   indice      ce qu'il reçoit à la place, en mode « annonce »
 //   imposteur   son numéro de joueur
 //   chansons    les chansons validées, une par joueur (voir chansons.js)
+//   ecoute      l'ordre de passage et le morceau en cours, une fois l'écoute lancée (voir ecoute.js)
 //
 // Et salles/CODE/themesJoues garde les thèmes déjà sortis dans cette salle.
 
 import { modifier } from "./base.js";
-import { listeJoueurs } from "./salle.js";
+import { listeJoueurs, nomHote, MINIMUM } from "./salle.js";
 import { moi } from "./joueur.js";
 
 const auHasard = (liste) => liste[Math.floor(Math.random() * liste.length)];
@@ -107,4 +108,16 @@ export function monTheme({ manche }) {
 // Vrai si l'imposteur a quitté la salle ou en a été retiré : la manche n'a plus de sens.
 export function imposteurParti(salle) {
   return !salle.joueurs[salle.manche.imposteur];
+}
+
+// Ce qui empêche la manche d'aller au bout, en une phrase. "" si tout va bien.
+export function empechement(salle) {
+  const jeCommande = salle.hote === moi.id;
+  if (listeJoueurs(salle).length < MINIMUM) {
+    return `Il faut au moins ${MINIMUM} joueurs. ${jeCommande ? "Reviens au salon pour attendre du monde." : `${nomHote(salle)} va revenir au salon.`}`;
+  }
+  if (imposteurParti(salle)) {
+    return `L’imposteur a quitté la salle : ${jeCommande ? "relance une manche." : `${nomHote(salle)} va relancer une manche.`}`;
+  }
+  return "";
 }

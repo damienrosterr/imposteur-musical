@@ -3,13 +3,15 @@
 import { adresseValide, suivreConnexion, ecouter } from "./base.js";
 import { moi, retenir, nouveauNumero, verifierIdentite } from "./joueur.js";
 import { signalerPresence, noterAbsences, absentDepuis } from "./presence.js";
-import { listeJoueurs, nettoyerCode, quitterSalle, devenirHote } from "./salle.js";
+import { listeJoueurs, nettoyerCode, quitterSalle, devenirHote, jeDiffuse } from "./salle.js";
+import { allumerSono } from "./son.js";
 import { typo, creer } from "./affichage.js";
 import { accueil } from "./accueil.js";
 import { salon } from "./salon.js";
 import { loge } from "./loge.js";
+import { concert } from "./concert.js";
 
-const VERSION = "Étape 4, version 2";
+const VERSION = "Étape 5, version 1";
 
 const racine = document.getElementById("ecran");
 const bandeau = creer("div", { id: "bandeau", role: "status", hidden: "" });
@@ -34,6 +36,7 @@ const retour = {
 
 function montrer(ecran, donnees) {
   if (ecran !== ecranActuel) {
+    fermer();
     ecranActuel = ecran;
     racine.className = ecran.nom;
     racine.innerHTML = ecran.structure;
@@ -42,6 +45,23 @@ function montrer(ecran, donnees) {
   }
   ecran.afficher(donnees);
 }
+
+// Un écran peut avoir quelque chose à arrêter quand on le quitte, comme la musique.
+function fermer() {
+  ecranActuel?.ranger?.();
+  ecranActuel = null;
+}
+
+function ecranDeLaSalle({ etat, manche }) {
+  if (etat !== "manche" || !manche) return salon;
+  return manche.ecoute ? concert : loge;
+}
+
+// Un navigateur ne joue de la musique qu'après un appui du doigt. Pendant une manche, sur un téléphone qui diffuse,
+// n'importe quelle touche suffit donc à allumer la sono.
+racine.addEventListener("click", () => {
+  if (salle?.manche && jeDiffuse(salle)) allumerSono();
+}, true);
 
 // ---------- Entrer et sortir ----------
 
@@ -69,7 +89,7 @@ function sortir(message = "", code = moi.salle) {
   retenir({ salle: null });
   history.replaceState(null, "", location.pathname);
   document.title = "Imposteur musical";
-  ecranActuel = null; // même si l'accueil est déjà affiché, on le redessine : son formulaire était bloqué
+  fermer(); // même si l'accueil est déjà affiché, on le redessine : son formulaire était bloqué
   montrer(accueil, { message, code });
 }
 
@@ -108,7 +128,7 @@ function rafraichir() {
   if (!salle) return;
   const joueurs = listeJoueurs(salle);
   noterAbsences(joueurs);
-  montrer(salle.etat === "manche" && salle.manche ? loge : salon, salle);
+  montrer(ecranDeLaSalle(salle), salle);
   montrerBandeau();
 
   // Une absence ne se voit qu'au bout de quelques secondes : on revient donc regarder un peu plus tard.
@@ -148,7 +168,10 @@ function montrerBandeau() {
   bandeau.replaceChildren(creer("p", {}, typo(texte)));
   if (hoteParti) {
     const prendre = creer("button", { class: "touche", type: "button" }, "Devenir l’hôte");
-    prendre.addEventListener("click", () => devenirHote(moi.salle, salle.hote));
+    prendre.addEventListener("click", () => {
+      if (salle.manche) allumerSono(); // la musique sortira désormais d'ici
+      devenirHote(moi.salle, salle.hote);
+    });
     bandeau.append(prendre);
   }
 }

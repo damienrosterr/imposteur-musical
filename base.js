@@ -69,6 +69,14 @@ export function effacerSiDeconnecte(chemin) {
 // À écrire à la place d'une date : le serveur y met son heure, la même pour tout le monde.
 export const HEURE_DU_SERVEUR = serverTimestamp();
 
+// L'heure qu'il est pour le serveur. Celle du téléphone peut être fausse de plusieurs minutes : on corrige l'écart.
+let ecart = 0;
+if (base) onValue(ref(base, ".info/serverTimeOffset"), (photo) => { ecart = photo.val() ?? 0; });
+
+export function heureServeur() {
+  return Date.now() + ecart;
+}
+
 // Un téléphone qu'on déverrouille peut se croire encore relié alors que sa liaison est morte.
 // Après 10 secondes hors de l'écran, on la relance au retour au lieu d'attendre qu'il s'en aperçoive.
 let cachee = null;

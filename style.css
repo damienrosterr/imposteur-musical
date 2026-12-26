@@ -4,3 +4,4 @@
 @import url("salon.css");  /* l'accueil et le salon */
 @import url("loge.css");   /* le thème secret, devant le miroir */
 @import url("recherche.css"); /* le choix de la chanson : la recherche, le bac à disques, la platine */
+@import url("concert.css"); /* l'écoute, un morceau après l'autre */

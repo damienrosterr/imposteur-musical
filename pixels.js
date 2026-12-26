@@ -5,7 +5,7 @@ import { CORPS, TETES, INSTRUMENTS, MUSICIENS } from "./sprites.js";
 
 export const LARGEUR = 24; // d'un musicien
 export const HAUTEUR = 32;
-const ECHELLE = 2;
+export const ECHELLE = 2;
 
 // Les couleurs du music-hall, du plus sombre au plus clair.
 export const NUIT = ["#0d2630", "#143b45", "#1f5a62", "#3d8a8a"];
@@ -115,7 +115,7 @@ export function peindrePortrait(toile, numero, eteint) {
 
 // ---------- Les ampoules ----------
 
-// Chaque lettre tient sur 7 lignes de 5 ampoules. Deux chiffres hexadécimaux par ligne.
+// Chaque lettre ou chiffre tient sur 7 lignes de 5 ampoules. Deux chiffres hexadécimaux par ligne.
 const LETTRES = {
   A: "0E11111F111111", B: "1E11111E11111E", C: "0E11101010110E", D: "1E11111111111E", E: "1F10101E10101F",
   F: "1F10101E101010", G: "0E11101711110F", H: "1111111F111111", I: "0E04040404040E", J: "0702020202120C",
@@ -123,6 +123,8 @@ const LETTRES = {
   P: "1E11111E101010", Q: "0E11111115120D", R: "1E11111E141211", S: "0F10100E01011E", T: "1F040404040404",
   U: "1111111111110E", V: "11111111110A04", W: "1111111515150A", X: "11110A040A1111", Y: "11110A04040404",
   Z: "1F01020408101F",
+  0: "0E11131519110E", 1: "040C040404040E", 2: "0E11010204081F", 3: "0E11010601110E", 4: "02060A121F0202",
+  5: "1F101E0101110E", 6: "0608101E11110E", 7: "1F010204080808", 8: "0E11110E11110E", 9: "0E11110F01020C",
 };
 
 const JAUNE = "#ffd05c";

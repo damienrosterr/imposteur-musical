@@ -1,9 +1,10 @@
 // Les règles du choix des chansons : valider la sienne, en changer, reconnaître deux fois le même morceau.
+// Une fois l'écoute lancée, plus personne ne peut en changer.
 // Ce fichier ne dessine rien. Les chansons validées sont dans la base, à l'adresse salles/CODE/manche/chansons :
 //
 //   numéro du joueur → titre, artiste, pochette, extrait, lien   (voir itunes.js)
 
-import { ecrire, transformer } from "./base.js";
+import { transformer } from "./base.js";
 import { moi } from "./joueur.js";
 
 // ---------- Valider ----------
@@ -15,7 +16,7 @@ export async function validerChanson(code, numeroManche, { titre, artiste, poche
   await transformer(`salles/${code}/manche`, (manche) => {
     prise = false;
     if (!manche) return null; // pas encore reçue, ou partie arrêtée à l'instant
-    if (manche.numero !== numeroManche) return undefined; // l'hôte vient de passer à la suivante
+    if (manche.numero !== numeroManche || manche.ecoute) return undefined; // l'hôte vient de passer à la suite
     prise = Object.entries(manche.chansons ?? {}).some(([id, autre]) => id !== moi.id && memeMorceau(autre, mienne));
     return prise ? undefined : { ...manche, chansons: { ...manche.chansons, [moi.id]: mienne } };
   });
@@ -24,7 +25,10 @@ export async function validerChanson(code, numeroManche, { titre, artiste, poche
 
 // Rend sa chanson pour en choisir une autre : on n'est plus « Prêt », et le morceau redevient libre.
 export function rendreChanson(code) {
-  return ecrire(`salles/${code}/manche/chansons/${moi.id}`, null);
+  return transformer(`salles/${code}/manche`, (manche) => {
+    if (!manche) return null;
+    return manche.ecoute ? undefined : { ...manche, chansons: { ...manche.chansons, [moi.id]: null } };
+  });
 }
 
 // La chanson validée par un joueur, ou null s'il cherche encore.

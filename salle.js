@@ -152,6 +152,15 @@ export function retirerJoueur(code, id) {
 
 // ---------- L'hôte ----------
 
+export function nomHote(salle) {
+  return salle.joueurs[salle.hote]?.pseudo ?? "L’hôte";
+}
+
+// Vrai si la musique doit sortir de ce téléphone : c'est celui de l'hôte, ou chacun écoute sur le sien.
+export function jeDiffuse({ hote, reglages }) {
+  return hote === moi.id || reglages.diffusion === "chacun";
+}
+
 // Remplace un hôte disparu. Si deux joueurs appuient en même temps, un seul obtient le rôle.
 export function devenirHote(code, ancienHote) {
   return transformer(`salles/${code}/hote`, (actuel) => (

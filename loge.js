@@ -5,9 +5,10 @@
 import {
   HAUTEUR, NUIT, OR, BOIS, ENCRE, rect, tramer, grain, musicien, cadreAmpoules, nouvelleToile, animer,
 } from "./pixels.js";
-import { listeJoueurs, MINIMUM } from "./salle.js";
-import { monTheme, noterTheme, imposteurParti, nouvelleManche, revenirAuSalon } from "./manche.js";
+import { listeJoueurs, nomHote, MINIMUM } from "./salle.js";
+import { monTheme, noterTheme, empechement, nouvelleManche, revenirAuSalon } from "./manche.js";
 import { chansonDe } from "./chansons.js";
+import { lancerEcoute } from "./ecoute.js";
 import { absentDepuis } from "./presence.js";
 import { moi } from "./joueur.js";
 import { typo, enumerer, confirmer } from "./affichage.js";
@@ -47,6 +48,7 @@ const structure = `
     </section>
     <footer class="lancement" id="pied">
       <p id="consigne" aria-live="polite"></p>
+      <button class="touche principale" id="ecouter" type="button">Lancer l’écoute</button>
       <button class="touche principale" id="suivante" type="button">Manche suivante</button>
       <button class="touche" id="retour" type="button">Revenir au salon</button>
     </footer>
@@ -70,6 +72,7 @@ function installer(racine, actions) {
 
   confirmer(page.quitter, "Quitter la salle ?", actions.quitter);
   page.essuyer.addEventListener("click", () => essuyer());
+  page.ecouter.addEventListener("click", () => lancerEcoute(moi.salle, salle));
   page.suivante.addEventListener("click", () => {
     if (Date.now() - derniereManche > 800) nouvelleManche(moi.salle, salle); // un double appui ne saute pas une manche
   });
@@ -114,25 +117,24 @@ function afficherPrets(jeCommande) {
     return { note: pret ? "Prêt" : absent ? "Absent" : attente, allume: pret };
   });
 
-  const finie = attendus.length === 0 || imposteurParti(salle) || joueurs.length < MINIMUM;
-  const relancer = joueurs.length >= MINIMUM && (imposteurParti(salle) || salle.manche.numero < salle.reglages.manches);
-  page.consigne.textContent = typo(consigne(joueurs, attendus, jeCommande));
+  const souci = empechement(salle);
+  const assez = joueurs.length >= MINIMUM;
+  page.consigne.textContent = typo(souci || consigne(joueurs, attendus, jeCommande));
   page.consigne.hidden = page.consigne.textContent === "";
-  page.suivante.hidden = !jeCommande || !finie || !relancer;
+  page.ecouter.hidden = !jeCommande || souci !== "" || attendus.length > 0;
+  page.suivante.hidden = !jeCommande || souci === "" || !assez; // l'imposteur est parti : on rejoue une manche
   page.retour.hidden = !jeCommande;
-  page.retour.classList.toggle("principale", finie && !relancer); // la seule chose qui reste à faire
+  page.retour.classList.toggle("principale", !assez); // la seule chose qui reste à faire
   page.pied.hidden = !jeCommande && page.consigne.hidden;
 }
 
 function consigne(joueurs, attendus, jeCommande) {
-  const hote = joueurs.find((joueur) => joueur.estHote)?.pseudo ?? "L’hôte";
-  if (joueurs.length < MINIMUM) {
-    return `Il faut au moins ${MINIMUM} joueurs. ${jeCommande ? "Reviens au salon pour attendre du monde." : `${hote} va revenir au salon.`}`;
+  if (attendus.length === 0) {
+    if (!jeCommande) return `Tout le monde est prêt ! ${nomHote(salle)} va lancer l’écoute.`;
+    // On vient de choisir sa chanson tout bas, ou dans ses écouteurs.
+    const rappel = salle.reglages.diffusion === "hote" ? " C’est ton téléphone qui joue : débranche tes écouteurs et monte le son." : "";
+    return `Tout le monde est prêt !${rappel}`;
   }
-  if (imposteurParti(salle)) {
-    return jeCommande ? "L’imposteur a quitté la salle : relance une manche." : `L’imposteur a quitté la salle : ${hote} va relancer une manche.`;
-  }
-  if (attendus.length === 0) return "Tout le monde est prêt ! L’écoute arrive à l’étape 5.";
 
   const coupes = attendus.filter((joueur) => !joueur.estMoi && absentDepuis(joueur.id, 3));
   if (jeCommande && coupes.length > 0) {

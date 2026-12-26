@@ -1,0 +1,30 @@
+/* L'écoute : la scène avec la grande pochette, ce qu'on entend, et les commandes de l'hôte.
+   Le décor, le disque et le compte à rebours sont dessinés par vedette.js, qui place aussi la pochette. */
+
+main.concert { gap: 10px; }
+.plateau { position: relative; margin: 0 calc(-1 * var(--marge)); }
+#avant { position: absolute; top: 0; left: 0; }
+#pochette { position: absolute; object-fit: cover; }
+
+.cartel { display: grid; gap: 4px; }
+.cartel h2 { font-size: 30px; }
+.cartel .titre { font-size: 40px; line-height: 0.85; }
+.cartel .artiste { font-size: 25px; white-space: normal; }
+/* Rideau fermé : on garde la place, sans rien dévoiler */
+.cartel.voile { visibility: hidden; }
+
+.commandes { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.commandes .touche { min-height: 66px; padding-right: 12px; padding-left: 12px; font-size: 30px; }
+
+@media (min-width: 820px) {
+  main.concert {
+    grid-template: "entete entete" auto "plateau cartel" auto "plateau pied" 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 20px 48px;
+    padding-top: 12px;
+  }
+  .concert > .entete { grid-area: entete; }
+  .plateau { grid-area: plateau; align-self: start; margin: 0; }
+  .cartel { grid-area: cartel; }
+  .concert .lancement { grid-area: pied; }
+  .concert #consigne { text-align: left; }
+}

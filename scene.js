@@ -1,12 +1,13 @@
 // La salle de music-hall : le rideau, l'enseigne en ampoules et les musiciens.
 // Fermée sur l'accueil, avec le nom du jeu. Ouverte au salon, avec le code et un musicien par joueur.
+// L'écoute reprend les mêmes éléments, voir vedette.js.
 
 import {
   LARGEUR, HAUTEUR, NUIT, VELOURS, OR, BOIS, ENCRE, rect, tramer, musicien, ampoule,
   ecrireEnAmpoules, largeurDuMot, cadreAmpoules, nouvelleToile, animer,
 } from "./pixels.js";
 
-const RAMPE = 9; // hauteur du bord de scène, où brillent les petites ampoules
+export const RAMPE = 9; // hauteur du bord de scène, où brillent les petites ampoules
 const PLANCHER = 24;
 const EMBRASSE = 17; // ce qui reste visible du rideau une fois ouvert
 
@@ -23,7 +24,7 @@ function decor(nom, l, h, dessiner) {
   return decors.get(cle);
 }
 
-const fond = (l, h) => decor("fond", l, h, (c) => {
+export const fond = (l, h) => decor("fond", l, h, (c) => {
   const sol = h - RAMPE - PLANCHER;
   const bord = h - RAMPE;
   tramer(c, 0, 0, l, sol, NUIT, (x, y) => 2.5 - Math.hypot((x - l / 2) / 58, (y - 52) / 34));
@@ -61,7 +62,7 @@ const panDeRideau = (l, h) => decor("rideau", l, h, (c) => {
   for (let x = 0; x < l; x += 2) rect(c, OR[2], x, h - 2, 1, 2);
 });
 
-function rideau(c, l, h, ouverture) {
+export function rideau(c, l, h, ouverture) {
   const moitie = Math.ceil(l / 2);
   const pan = panDeRideau(moitie, h - RAMPE - PLANCHER + 8);
   const recul = Math.round((moitie - EMBRASSE) * ouverture);
@@ -73,15 +74,16 @@ function rideau(c, l, h, ouverture) {
   c.restore();
 }
 
-function rampe(c, l, h, allumee) {
-  for (let i = 0; i < 10; i++) {
-    const x = Math.round(l / 2 - 71 + i * 15.4);
+// « allumee(i) » dit si l'ampoule i est allumée.
+export function rampe(c, l, h, allumee, nombre = 10) {
+  for (let i = 0; i < nombre; i++) {
+    const x = Math.round(l / 2 - 71 + (i * 138.6) / (nombre - 1));
     rect(c, OR[0], x - 1, h - RAMPE + 1, 6, 6);
     ampoule(c, x, h - RAMPE + 2, 4, allumee(i));
   }
 }
 
-function ombre(c, x, y) {
+export function ombre(c, x, y) {
   c.globalAlpha = 0.45;
   rect(c, ENCRE, x + 4, y + HAUTEUR - 2, 16, 2);
   rect(c, ENCRE, x + 2, y + HAUTEUR - 1, 20, 1);
