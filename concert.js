@@ -32,8 +32,8 @@ const structure = `
 
   <footer class="lancement" id="pied">
     <p id="consigne" aria-live="polite"></p>
-    <button class="touche principale" id="activer" type="button">Activer le son</button>
     <div class="commandes" id="commandes">
+      <button class="touche principale" id="activer" type="button">Activer le son</button>
       <button class="touche" id="reecouter" type="button"></button>
       <button class="touche" id="suite" type="button"></button>
     </div>
@@ -147,7 +147,7 @@ function moment() {
   if (page.pied.dataset.etape !== etape) montrerCommandes(etape);
   if (page.avant.dataset.reste !== String(reste)) {
     page.avant.dataset.reste = reste;
-    page.avant.setAttribute("aria-label", reste === null ? "En attente" : `Encore ${reste} secondes`);
+    page.avant.setAttribute("aria-label", reste === null ? "En attente" : `Encore ${reste} seconde${reste > 1 ? "s" : ""}`);
   }
   return { cle: morceau.rang, couleur: morceau.joueur.couleur, ouvert, joue: secondes >= 0 && secondes < DUREE, reste };
 }
@@ -174,11 +174,12 @@ function montrerCommandes(etape = page.pied.dataset.etape) {
   const phrase = typo(souci || consigne(jeCommande, muet, fini));
   if (page.consigne.textContent !== phrase) page.consigne.textContent = phrase;
   page.consigne.hidden = phrase === "";
+  page.commandes.hidden = !jeCommande && !muet;
   page.activer.hidden = !muet;
-  page.commandes.hidden = !jeCommande;
-  page.reecouter.hidden = souci !== "";
-  page.reecouter.disabled = muet || (!morceau.depart && !panne);
+  page.reecouter.hidden = !jeCommande || muet || souci !== "";
+  page.reecouter.disabled = !morceau.depart && !panne;
   page.reecouter.textContent = panne ? "Réessayer" : "Réécouter";
+  page.suite.hidden = !jeCommande;
   page.suite.textContent = suite().texte;
   page.suite.classList.toggle("principale", !muet); // un seul bouton rouge par écran
   page.suite.disabled = !souci && !muet && !panne && !morceau.suivant && !fini; // on écoute le dernier jusqu'au bout
