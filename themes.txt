@@ -77,3 +77,67 @@ Musique d’une pub de parfum | Musique pour un défilé de mode | le chic
 Musique pour hypnotiser quelqu’un | Musique pour marcher seul dans le désert | un état second
 Musique d’un parc d’attractions | Musique d’un premier niveau de jeu vidéo | s’amuser
 Musique pour un chat qui fait une bêtise | Musique d’une enquête policière | du mystère
+
+# --- Aventures et frissons ---
+Musique pour s’évader de prison | Musique pour faire le mur à 16 ans | une fuite
+Musique d’une course-poursuite à pied | Musique pour attraper son train de justesse | la course
+Musique pour désamorcer une bombe | Musique pour passer son permis de conduire | un moment de stress
+Musique d’un combat de gladiateurs | Musique d’un concours de bras de fer | un affrontement
+Musique pour entrer dans un château hanté | Musique pour descendre seul à la cave | avoir des frissons
+Musique pour chercher un trésor | Musique pour fouiller un grenier | une découverte
+Musique d’un agent secret en smoking | Musique d’un chat qui se croit le roi | l’élégance
+Musique pour traverser une tempête en mer | Musique pour traverser les soldes | la cohue
+Musique pour voler comme un oiseau | Musique pour dévaler une piste de ski | des sensations
+
+# --- Sorties et fêtes ---
+Chanson pour se préparer avant de sortir | Chanson pour se motiver avant un match | se chauffer
+Chanson à danser sur la table | Chanson à mimer avec une brosse à cheveux | se lâcher
+Chanson pour lancer une chenille | Chanson pour la kermesse de l’école | un moment collectif
+Musique d’un bar à cocktails | Musique d’un spa de luxe | une ambiance feutrée
+Chanson pour rentrer de soirée à pied | Chanson pour le dernier métro | la fin de la nuit
+Chanson pour le lendemain de fête | Chanson pour un dimanche de pluie sous la couette | un jour sans énergie
+Chanson pour fêter ses 18 ans | Chanson pour fêter sa retraite | une nouvelle vie
+Chanson pour une soirée déguisée | Chanson pour un carnaval | se déguiser
+
+# --- Cœur et sentiments ---
+Chanson pour avouer un crush à ses amis | Chanson pour annoncer une grande nouvelle | un secret
+Chanson pour penser à quelqu’un de loin | Chanson pour repenser à un été fini | le manque
+Chanson pour se consoler avec de la glace | Chanson pour se consoler d’une mauvaise note | du réconfort
+Chanson pour envoyer un message à son ex | Chanson pour appeler son patron à minuit | une mauvaise idée
+Chanson pour un coup de foudre | Chanson pour ouvrir un cadeau qu’on adore | un coup de cœur
+Chanson pour se sentir libre et célibataire | Chanson pour le dernier jour de cours | la liberté
+Chanson pour redonner confiance à un ami | Chanson pour motiver son équipe qui perd | encourager
+
+# --- Petits moments du quotidien ---
+Musique pour faire la vaisselle | Musique pour repeindre sa chambre | une corvée
+Musique pour faire ses courses | Musique pour se balader au musée | prendre son temps
+Musique pour choisir sa tenue | Musique pour se faire coiffer | l’apparence
+Musique pour attendre le bus | Musique pour attendre ses résultats | l’attente
+Musique pour monter un meuble en kit | Musique pour résoudre une énigme | se concentrer
+Musique pour arroser ses plantes | Musique pour pêcher au bord d’un lac | le calme
+Musique pour faire la grasse matinée | Musique pour bronzer sur un transat | la paresse
+Chanson pour le trajet vers le travail | Chanson pour marcher jusqu’à un rendez-vous | un trajet
+
+# --- Ailleurs ---
+Musique d’un marché en plein été | Musique d’une terrasse en Italie | le soleil
+Musique pour un hôtel sous les tropiques | Musique d’une croisière pour retraités | les vacances
+Musique pour traverser une forêt enchantée | Musique pour visiter un aquarium | un lieu magique
+Musique pour arriver à Las Vegas | Musique pour monter les marches à Cannes | les paillettes
+Chanson pour un long vol en avion | Chanson pour regarder défiler le paysage en train | un voyage
+Chanson pour quitter sa ville natale | Chanson pour vider son premier appartement | tourner une page
+
+# --- Souvenirs et pop culture ---
+Chanson d’une boum des années 2000 | Chanson d’une colonie de vacances | la jeunesse
+Chanson que tout le monde danse en ligne | Chanson avec un refrain en « la la la » | un air facile
+Générique d’une série entre amis | Générique d’une émission de télé-réalité | la télévision
+Musique d’une pub pour des céréales | Musique d’une pub pour un parc d’attractions | la bonne humeur
+Chanson d’un film qui fait pleurer | Chanson pour un montage photo de famille | l’émotion
+Chanson pour le générique d’un documentaire animalier | Musique pour une visite de planétarium | des images grandioses
+
+# --- Et si c’était toi ---
+Musique pour entrer dans la salle en retard | Musique pour quitter une réunion avec style | se faire remarquer
+Musique pour devenir président | Musique pour recevoir un prix | les honneurs
+Musique pour se prendre pour un rappeur | Musique pour se prendre pour une diva | jouer les vedettes
+Musique pour préparer un mauvais coup | Musique pour préparer une surprise | des cachotteries
+Musique pour ton combat contre un moustique | Musique pour chasser une araignée | une petite bête
+Musique pour ta vie au ralenti | Musique pour un montage où tu deviens fort | une scène de ta vie
